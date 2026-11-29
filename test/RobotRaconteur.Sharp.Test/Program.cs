@@ -105,6 +105,11 @@ namespace RobotRaconteurTest
 
                         break;
                     }
+                case "tlsserver":
+                    {
+                        await TlsTests.RunTlsServer(args[1]);
+                        break;
+                    }
                 case "tls":
                     {
                         await TlsTests.RunTlsTests();

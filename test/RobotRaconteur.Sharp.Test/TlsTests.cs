@@ -24,22 +24,10 @@ namespace RobotRaconteurSharp.Test
                 return;
             }
 
-            var nodeid = new NodeID(File.ReadAllText(Path.Combine(config_dir, "nodeids", "testprog_tls1")).Trim());
-            ImportNodeCertificate(Path.Combine(config_dir, "certificates", nodeid.ToString("B") + ".p12"));
-
-            var node = new RobotRaconteurNode();
-            node.SetLogLevelFromEnvVariable();
-            node.NodeID = nodeid;
-            node.RegisterServiceType(new com.robotraconteur.testing.TestService1.com__robotraconteur__testing__TestService1Factory(node));
-            node.RegisterServiceType(new com.robotraconteur.testing.TestService2.com__robotraconteur__testing__TestService2Factory(node));
-            node.RegisterServiceType(new com.robotraconteur.testing.TestService3.com__robotraconteur__testing__TestService3Factory(node));
-            node.RegisterServiceType(new com.robotraconteur.testing.TestService5.com__robotraconteur__testing__TestService5Factory(node));
-            var t = new TcpTransport(node);
-            t.LoadTlsNodeCertificate();
-            t.StartServer(0);
-            node.RegisterTransport(t);
-            new RobotRaconteurTestServiceSupport(node).RegisterServices(t);
-            new RobotRaconteurTestServiceSupport2(node).RegisterServices();
+            var server = CreateTlsServerNode(config_dir, 0, false);
+            var node = server.Item1;
+            var t = server.Item2;
+            var nodeid = node.NodeID;
 
             var client_node = new RobotRaconteurNode();
             client_node.SetLogLevelFromEnvVariable();
@@ -69,6 +57,48 @@ namespace RobotRaconteurSharp.Test
             finally
             {
                 client_node.Shutdown();
+                node.Shutdown();
+            }
+        }
+
+        // Test server node with the testprog_tls1 identity and certificate from config_dir
+        static Tuple<RobotRaconteurNode, TcpTransport> CreateTlsServerNode(string config_dir, int port, bool require_tls)
+        {
+            var nodeid = new NodeID(File.ReadAllText(Path.Combine(config_dir, "nodeids", "testprog_tls1")).Trim());
+            ImportNodeCertificate(Path.Combine(config_dir, "certificates", nodeid.ToString("B") + ".p12"));
+
+            var node = new RobotRaconteurNode();
+            node.SetLogLevelFromEnvVariable();
+            node.NodeID = nodeid;
+            node.RegisterServiceType(new com.robotraconteur.testing.TestService1.com__robotraconteur__testing__TestService1Factory(node));
+            node.RegisterServiceType(new com.robotraconteur.testing.TestService2.com__robotraconteur__testing__TestService2Factory(node));
+            node.RegisterServiceType(new com.robotraconteur.testing.TestService3.com__robotraconteur__testing__TestService3Factory(node));
+            node.RegisterServiceType(new com.robotraconteur.testing.TestService5.com__robotraconteur__testing__TestService5Factory(node));
+            var t = new TcpTransport(node);
+            t.LoadTlsNodeCertificate();
+            t.RequireTls = require_tls;
+            t.StartServer(port);
+            node.RegisterTransport(t);
+            new RobotRaconteurTestServiceSupport(node).RegisterServices(t);
+            new RobotRaconteurTestServiceSupport2(node).RegisterServices();
+            new RobotRaconteurTestServiceSupport3(node).RegisterServices();
+            return Tuple.Create(node, t);
+        }
+
+        // Test server for cross-library TLS tests: testprog_tls1 identity, TLS required, on the given port
+        public static async Task RunTlsServer(string tcp_port)
+        {
+            var config_dir = Environment.GetEnvironmentVariable("ROBOTRACONTEUR_TEST_TLS_CONFIG_DIR");
+            if (string.IsNullOrEmpty(config_dir))
+                throw new InvalidOperationException("ROBOTRACONTEUR_TEST_TLS_CONFIG_DIR not set");
+            var node = CreateTlsServerNode(config_dir, int.Parse(tcp_port), true).Item1;
+            try
+            {
+                RRWebTest.WriteLine("Server started, press enter to quit");
+                await Task.Run(() => Console.ReadLine());
+            }
+            finally
+            {
                 node.Shutdown();
             }
         }
