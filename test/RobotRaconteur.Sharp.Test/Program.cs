@@ -105,6 +105,11 @@ namespace RobotRaconteurTest
 
                         break;
                     }
+                case "tls":
+                    {
+                        await TlsTests.RunTlsTests();
+                        break;
+                    }
                 case "citests":
                     {
                         MessageSerializationTest.RunMessageTests();
@@ -114,6 +119,7 @@ namespace RobotRaconteurTest
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         await ServiceTests.RunTcpWebSocketLoopback();
+                        await TlsTests.RunTlsTests();
                         await ServiceTests.RunLocalLoopback();
 
                         await AttributesTest.RunAttributesTest();
