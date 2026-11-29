@@ -549,6 +549,8 @@ namespace RobotRaconteurSharp
                     bool firstline = true;
 
                     int trycount2 = 0;
+                    // A header line without ':' is answered with 400 once the header has been read
+                    bool malformed_header = false;
 
                     // HTTP header names are case-insensitive
                     var request = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -604,7 +606,7 @@ namespace RobotRaconteurSharp
                         {
                             var f = line.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
 
-                            if (f[0] != "GET" || !f[2].StartsWith("HTTP"))
+                            if (f.Length < 3 || f[0] != "GET" || !f[2].StartsWith("HTTP"))
                             {
                                 tcpc.Close();
                                 return;
@@ -616,10 +618,14 @@ namespace RobotRaconteurSharp
                         }
                         else
                         {
-                            var f = line.Split(new char[] { ':' }, 2, StringSplitOptions.RemoveEmptyEntries);
-
+                            // No RemoveEmptyEntries: an empty header value is valid and becomes ""
+                            var f = line.Split(new char[] { ':' }, 2);
+                            if (f.Length < 2)
+                            {
+                                malformed_header = true;
+                            }
                             // A repeated header is combined into one comma-separated value
-                            if (request.ContainsKey(f[0].Trim()))
+                            else if (request.ContainsKey(f[0].Trim()))
                             {
                                 request[f[0].Trim()] = request[f[0].Trim()] + ", " + f[1].Trim();
                             }
@@ -640,9 +646,9 @@ namespace RobotRaconteurSharp
                         }
                     }
 
-                    string error = null;
+                    string error = malformed_header ? "400 Bad Request" : null;
 
-                    if (!request.ContainsKey("Upgrade") || !request.ContainsKey("Sec-WebSocket-Key") || !request.ContainsKey("Sec-WebSocket-Version"))
+                    if (error == null && (!request.ContainsKey("Upgrade") || !request.ContainsKey("Sec-WebSocket-Key") || !request.ContainsKey("Sec-WebSocket-Version")))
                     {
                         error = "426 Upgrade Required";
                     }
@@ -784,7 +790,8 @@ namespace RobotRaconteurSharp
                     var bresponse = UTF8Encoding.UTF8.GetBytes(response);
                     await stream.WriteAsync(bresponse, 0, bresponse.Length).ConfigureAwait(false);
 
-                    var ws = new WebSocketStream(stream);
+                    var websock = WebSocket.CreateFromStream(stream, true, "robotraconteur.robotraconteur.com", TimeSpan.Zero);
+                    var ws = new WebSocketStreamWrapper(websock, tcpc);
 
                     string connecturl;
 
@@ -2035,7 +2042,7 @@ namespace RobotRaconteurSharp
             await ConnectStream(socketstream, true, null, null, false, parenttransport.RequireTls, parenttransport.HeartbeatPeriod, cancel).ConfigureAwait(false);
         }
 
-        internal async Task Connect(WebSocketStream s, string connecturl, CancellationToken cancel = default(CancellationToken))
+        internal async Task Connect(WebSocketStreamWrapper s, string connecturl, CancellationToken cancel = default(CancellationToken))
         {
             this.m_RequireTls = parenttransport.RequireTls;
             this.websocket_stream = s;
@@ -2876,10 +2883,13 @@ namespace RobotRaconteurSharp
     {
 
         WebSocket websock;
+        // Underlying connection to dispose on Close(), or null if the WebSocket owns it
+        IDisposable owner;
 
-        public WebSocketStreamWrapper(WebSocket websocket)
+        public WebSocketStreamWrapper(WebSocket websocket, IDisposable owner = null)
         {
             websock = websocket;
+            this.owner = owner;
         }
 
         public override bool CanRead
@@ -2961,8 +2971,15 @@ namespace RobotRaconteurSharp
 
         public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
         {
-            var r = await websock.ReceiveAsync(new ArraySegment<byte>(buffer, offset, count), cancellationToken).ConfigureAwait(false);
-            if (r.MessageType != WebSocketMessageType.Binary) throw new IOException("Invalid websocket message type");
+            if (count == 0) return 0;
+            WebSocketReceiveResult r;
+            do
+            {
+                r = await websock.ReceiveAsync(new ArraySegment<byte>(buffer, offset, count), cancellationToken).ConfigureAwait(false);
+                if (r.MessageType != WebSocketMessageType.Binary) throw new IOException("Invalid websocket message type");
+            }
+            // Skip empty frames, returning 0 would signal end of stream
+            while (r.Count == 0);
             return r.Count;
         }
 
@@ -2992,454 +3009,34 @@ namespace RobotRaconteurSharp
 
         public override void Close()
         {
-            websock.CloseAsync(WebSocketCloseStatus.NormalClosure, "", default(CancellationToken)).IgnoreResult();
-        }
-
-
-    }
-
-    class WebSocketStream : Stream
-    {
-
-        Stream stream;
-
-        Random random;
-
-        public WebSocketStream(Stream stream)
-        {
-            this.stream = stream;
-            random = new Random();
-        }
-
-        public override bool CanRead
-        {
-            get { return true; }
-        }
-
-        public override bool CanSeek
-        {
-            get { return false; }
-        }
-
-        public override bool CanWrite
-        {
-            get { return true; }
-        }
-
-        public override void Flush()
-        {
-
-        }
-
-        public override long Length
-        {
-            get { throw new NotSupportedException(); }
-        }
-
-        public override long Position
-        {
-            get
+            if (owner == null)
             {
-                throw new NotSupportedException();
-            }
-            set
-            {
-                throw new NotSupportedException();
-            }
-        }
-
-        public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
-        {
-            return ReadAsync(buffer, offset, count).AsApm(callback, state);
-        }
-
-        public override int EndRead(IAsyncResult asyncResult)
-        {
-            return ((Task<int>)asyncResult).Result;
-        }
-
-        public override IAsyncResult BeginWrite(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
-        {
-            return WriteAsync(buffer, offset, count).AsApm(callback, state);
-        }
-
-        public override void EndWrite(IAsyncResult asyncResult)
-        {
-            int noop = ((Task<int>)asyncResult).Result;
-        }
-
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            return ReadAsync(buffer, offset, count, default(CancellationToken)).GetAwaiter().GetResult();
-        }
-
-        public override long Seek(long offset, SeekOrigin origin)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override void Write(byte[] buffer, int offset, int count)
-        {
-            WriteAsync(buffer, offset, count, default(CancellationToken)).GetAwaiter().GetResult();
-        }
-
-        bool recv_inframe = false;
-        ulong recv_framepos = 0;
-        ulong recv_framelen = 0;
-        byte[] recv_mask;
-        bool recv_en_mask = false;
-
-        object ping_request_lock = new object();
-        bool ping_requested = false;
-        byte[] ping_data = null;
-
-        public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            if (!recv_inframe)
-            {
-                while (true)
-                {
-                    var h1 = new byte[2];
-                    int h1_r = 0;
-                    do
-                    {
-                        var h1_r1 = await stream.ReadAsync(h1, h1_r, h1.Length - h1_r, cancellationToken).ConfigureAwait(false);
-                        if (h1_r1 == 0) throw new IOException("Connection closed");
-                        h1_r += h1_r1;
-                    }
-                    while (h1_r < h1.Length);
-
-                    bool recv_fin1 = (h1[0] & 0x80) != 0;
-                    byte opcode_recv1 = (byte)((h1[0] & 0xF));
-
-                    bool recv_en_mask1 = (h1[1] & 0x80) != 0;
-
-                    // This stream is only used on the server side. RFC 6455 5.1 and 5.2: client frames must be
-                    // masked, and the RSV bits must be zero since no extension is negotiated
-                    if ((h1[0] & 0x70) != 0 || !recv_en_mask1)
-                    {
-                        stream.Close();
-                        throw new IOException("Invalid WebSocket frame");
-                    }
-                    byte[] recv_mask1 = new byte[4];
-                    byte payload_len1 = (byte)((h1[1] & 0x7F));
-
-                    ulong data_len1 = 0;
-
-                    if (payload_len1 < 126)
-                    {
-                        data_len1 = payload_len1;
-                    }
-                    else if (payload_len1 == 126)
-                    {
-                        var h2 = new byte[2];
-                        int h2_r = 0;
-                        do
-                        {
-                            var h2_r1 = await stream.ReadAsync(h2, h2_r, h2.Length - h2_r, cancellationToken).ConfigureAwait(false);
-                            if (h2_r1 == 0) throw new IOException("Connection closed");
-                            h2_r += h2_r1;
-                        }
-                        while (h2_r < h2.Length);
-                        data_len1 = BitConverter.ToUInt16(h2.Reverse().ToArray(), 0);
-                    }
-                    else
-                    {
-                        var h2 = new byte[8];
-                        int h2_r = 0;
-                        do
-                        {
-                            var h2_r1 = await stream.ReadAsync(h2, h2_r, h2.Length - h2_r, cancellationToken).ConfigureAwait(false);
-                            if (h2_r1 == 0) throw new IOException("Connection closed");
-                            h2_r += h2_r1;
-                        }
-                        while (h2_r < h2.Length);
-                        data_len1 = BitConverter.ToUInt64(h2.Reverse().ToArray(), 0);
-                    }
-
-                    if (recv_en_mask1)
-                    {
-
-                        var h3 = new byte[4];
-                        int h3_r = 0;
-                        do
-                        {
-                            var h3_r1 = await stream.ReadAsync(h3, h3_r, h3.Length - h3_r, cancellationToken).ConfigureAwait(false);
-                            if (h3_r1 == 0) throw new IOException("Connection closed");
-                            h3_r += h3_r1;
-                        }
-                        while (h3_r < h3.Length);
-                        Buffer.BlockCopy(h3, 0, recv_mask1, 0, 4);
-                    }
-                    switch (opcode_recv1)
-                    {
-                        case (byte)WebSocketOpcode.continuation:
-                        case (byte)WebSocketOpcode.binary:
-                            {
-                                if (data_len1 == 0)
-                                {
-                                    // Empty data frame, nothing to return. Read the next frame.
-                                    continue;
-                                }
-                                if ((ulong)count > data_len1) count = (int)data_len1;
-                                var r = await stream.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
-                                if (r == 0)
-                                {
-                                    throw new IOException("Connection closed");
-                                }
-                                if (recv_en_mask1)
-                                {
-                                    for (int i = 0; i < r; i++)
-                                    {
-                                        buffer[i + offset] = (byte)(buffer[i + offset] ^ recv_mask1[i % 4]);
-                                    }
-                                }
-
-                                if ((ulong)r < data_len1)
-                                {
-                                    recv_inframe = true;
-                                    recv_framepos = (ulong)r;
-                                    recv_framelen = data_len1;
-                                    recv_mask = recv_mask1;
-                                    recv_en_mask = recv_en_mask1;
-                                }
-                                else
-                                {
-                                    recv_inframe = false;
-                                    recv_framepos = 0;
-                                    recv_framelen = 0;
-                                    recv_en_mask = false;
-                                }
-
-                                return r;
-                            }
-                        case (byte)WebSocketOpcode.text:
-                            {
-                                stream.Close();
-                                throw new IOException("Invalid data type");
-                            }
-                        case (byte)WebSocketOpcode.close:
-                        case (byte)WebSocketOpcode.ping:
-                        case (byte)WebSocketOpcode.pong:
-                            {
-                                // RFC 6455: control frame payloads are limited to 125 bytes
-                                if (data_len1 > 125)
-                                {
-                                    stream.Close();
-                                    throw new IOException("Invalid control frame");
-                                }
-                                var h4 = new byte[data_len1];
-                                int h4_r = 0;
-                                while (h4_r < h4.Length)
-                                {
-                                    var h4_r1 = await stream.ReadAsync(h4, h4_r, h4.Length - h4_r, cancellationToken).ConfigureAwait(false);
-                                    if (h4_r1 == 0) throw new IOException("Connection closed");
-                                    h4_r += h4_r1;
-                                }
-
-                                if (recv_en_mask1)
-                                {
-                                    for (int i = 0; i < h4.Length; i++)
-                                    {
-                                        h4[i] = (byte)(h4[i] ^ recv_mask1[i % 4]);
-                                    }
-                                }
-
-                                switch (opcode_recv1)
-                                {
-                                    case (byte)WebSocketOpcode.close:
-                                        throw new EndOfStreamException("Connection closed");
-                                    case (byte)WebSocketOpcode.ping:
-                                        {
-                                            lock (ping_request_lock)
-                                            {
-                                                ping_requested = true;
-                                                ping_data = h4;
-                                            }
-                                            var noop = SendPong().IgnoreResult();
-                                        }
-                                        break;
-                                    case (byte)WebSocketOpcode.pong:
-                                        break;
-
-                                }
-                                break;
-                            }
-                        default:
-                            throw new IOException("Invalid message format");
-                    }
-                }
-            }
-            else
-            {
-                if ((ulong)count > recv_framelen - recv_framepos) count = (int)(recv_framelen - recv_framepos);
-                var r = await stream.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
-                if (r == 0)
-                {
-                    throw new IOException("Connection closed");
-                }
-                if (recv_en_mask)
-                {
-                    for (int i = 0; i < r; i++)
-                    {
-                        buffer[i + offset] = (byte)(buffer[i + offset] ^ recv_mask[(recv_framepos + (ulong)i) % 4]);
-                    }
-                }
-
-                ulong recv_framenewpos = recv_framepos + (ulong)r;
-
-                if (recv_framenewpos < recv_framelen)
-                {
-                    recv_inframe = true;
-                    recv_framepos = (ulong)recv_framenewpos;
-                }
-                else
-                {
-                    recv_inframe = false;
-                    recv_framepos = 0;
-                    recv_framelen = 0;
-                    recv_en_mask = false;
-                }
-
-                return r;
-            }
-        }
-
-        bool send_en_mask = false;
-
-        public bool EnableSendMask
-        {
-            get
-            {
-                return send_en_mask;
-            }
-            set
-            {
-                send_en_mask = value;
-            }
-        }
-
-
-
-        private async Task WriteAsync2(byte[] buffer, int offset, int count, byte command, CancellationToken cancellationToken)
-        {
-            var mask = new byte[4];
-            random.NextBytes(mask);
-
-            var headerlen = (count <= 125) ? 2 : 4;
-            if (send_en_mask) headerlen += 4;
-            var header = new byte[headerlen];
-            header[0] = (byte)(0x80 | (command & 0xF));
-            if (count <= 125)
-            {
-                header[1] = (byte)count;
-                if (send_en_mask)
-                {
-                    Buffer.BlockCopy(mask, 0, header, 2, 4);
-                }
-            }
-            else
-            {
-                header[1] = 126;
-                Buffer.BlockCopy(BitConverter.GetBytes((ushort)count).Reverse().ToArray(), 0, header, 2, 2);
-                if (send_en_mask)
-                {
-                    Buffer.BlockCopy(mask, 0, header, 4, 4);
-                }
+                websock.CloseAsync(WebSocketCloseStatus.NormalClosure, "", default(CancellationToken)).IgnoreResult();
+                return;
             }
 
-            if (send_en_mask)
-            {
-                header[1] |= 0x80;
-            }
-
-            await stream.WriteAsync(header, 0, headerlen).ConfigureAwait(false);
-
-            if (send_en_mask)
-            {
-                byte[] write_async_2_buf = new byte[count];
-                for (int i = 0; i < count; i++)
-                {
-                    write_async_2_buf[i] = (byte)(buffer[i + offset] ^ mask[i % 4]);
-                }
-                await stream.WriteAsync(write_async_2_buf, 0, count).ConfigureAwait(false);
-            }
-            else
-            {
-                await stream.WriteAsync(buffer, offset, count).ConfigureAwait(false);
-            }
+            CloseAndDisposeOwner().IgnoreResult();
         }
 
-
-        AsyncMutex write_mutex = new AsyncMutex();
-
-        public override async Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            if (count <= 4096)
-            {
-                using (var t = await write_mutex.Lock().ConfigureAwait(false))
-                {
-                    await WriteAsync2(buffer, offset, count, (byte)WebSocketOpcode.binary, cancellationToken).ConfigureAwait(false);
-                    return;
-                }
-            }
-
-            int pos = 0;
-            while (pos < count)
-            {
-                int c = 4096;
-                if (pos + 4096 > count)
-                {
-                    c = count - pos;
-                }
-                using (var t = await write_mutex.Lock().ConfigureAwait(false))
-                {
-                    await WriteAsync2(buffer, offset + pos, c, (byte)WebSocketOpcode.binary, cancellationToken).ConfigureAwait(false);
-                    pos += c;
-                }
-            }
-
-        }
-
-        private async Task SendPong()
-        {
-            using (var t = await write_mutex.Lock().ConfigureAwait(false))
-            {
-                lock (ping_request_lock)
-                {
-                    if (!ping_requested) return;
-                    ping_requested = false;
-                }
-                await WriteAsync2(ping_data, 0, ping_data.Length, (byte)WebSocketOpcode.pong, default(CancellationToken)).ConfigureAwait(false);
-            }
-
-
-        }
-
-        public override void Close()
+        private async Task CloseAndDisposeOwner()
         {
             try
             {
-                stream.Close();
+                // Send the close frame without waiting for the reply, then drop the connection
+                using (var cts = new CancellationTokenSource(1000))
+                {
+                    await websock.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", cts.Token).ConfigureAwait(false);
+                }
             }
             catch (Exception) { }
+            finally
+            {
+                websock.Dispose();
+                owner.Dispose();
+            }
         }
 
-    }
 
-    enum WebSocketOpcode : byte
-    {
-        continuation = 0x0,
-        text = 0x1,
-        binary = 0x2,
-        close = 0x8,
-        ping = 0x9,
-        pong = 0xA
     }
 
     internal class TcpTransportPortSharerClient

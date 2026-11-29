@@ -105,6 +105,16 @@ namespace RobotRaconteurTest
 
                         break;
                     }
+                case "tlsserver":
+                    {
+                        await TlsTests.RunTlsServer(args[1]);
+                        break;
+                    }
+                case "tls":
+                    {
+                        await TlsTests.RunTlsTests();
+                        break;
+                    }
                 case "citests":
                     {
                         MessageSerializationTest.RunMessageTests();
@@ -113,6 +123,8 @@ namespace RobotRaconteurTest
                         RobDefTest.RunRobDefNoServiceNameTest();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
+                        await ServiceTests.RunTcpWebSocketLoopback();
+                        await TlsTests.RunTlsTests();
                         await ServiceTests.RunLocalLoopback();
 
                         await AttributesTest.RunAttributesTest();
@@ -300,6 +312,7 @@ namespace RobotRaconteurTest
                         await BrowserWebSocketTransportTest.TestBrowserWebSocketConnect();
 
                         await TcpWebSocketHeaderCaseTest.TestWebSocketHandshakeHeaderCase();
+                        await TcpWebSocketHeaderCaseTest.TestWebSocketHandshakeMalformedHeaderLines();
 
                         await AsyncStreamStalledWriteTest.TestStalledWriteReceiveTimeout();
 

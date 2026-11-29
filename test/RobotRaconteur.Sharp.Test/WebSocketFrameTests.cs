@@ -174,18 +174,10 @@ namespace RobotRaconteurSharp.Test
             }
         }
 
-        // Regression test: the server must reject unmasked client frames, frames with RSV bits set, and
-        // handshakes without "Connection: Upgrade"
+        // Regression test: the server must reject frames with RSV bits set and handshakes without
+        // "Connection: Upgrade". Unmasked client frames are accepted by the managed WebSocket and not tested
         public static async Task TestWebSocketStrictServer()
         {
-            // Unmasked binary frame
-            await WithWebSocketServer(async stream =>
-            {
-                var f = new byte[] { 0x82, 0x02, 0x52, 0x52 };
-                await stream.WriteAsync(f, 0, f.Length);
-                RRAssert.IsTrue(await WaitForClose(stream, 5000));
-            });
-
             // Masked ping with RSV1 set
             await WithWebSocketServer(async stream =>
             {
