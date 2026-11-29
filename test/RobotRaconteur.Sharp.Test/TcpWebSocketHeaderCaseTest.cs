@@ -70,5 +70,31 @@ namespace RobotRaconteurSharp.Test
             }
             Console.WriteLine("TcpWebSocketHeaderCaseTest.TestWebSocketHandshakeHeaderCase passed");
         }
+
+        // Regression test: the upgrade parser indexed the split header line without checking its length. A header
+        // with an empty value (valid HTTP, e.g. "X-Empty:") or a line without ':' threw IndexOutOfRangeException,
+        // and the connection was closed without a reply. An empty value is now accepted and a line without ':' is
+        // answered with 400.
+        public static async Task TestWebSocketHandshakeMalformedHeaderLines()
+        {
+            using (var nodes = new TestNodeConfig("testprog", true, false, false))
+            {
+                var tcp_url = System.Linq.Enumerable.First(nodes.GetServiceUrl("RobotRaconteurTestService", "rr+tcp"), x => !x.Contains("["));
+                var host_port = System.Text.RegularExpressions.Regex.Match(tcp_url, "://([^:/]+):([0-9]+)/");
+                var host = IPAddress.Parse(host_port.Groups[1].Value);
+                int port = int.Parse(host_port.Groups[2].Value);
+
+                string valid = "Host: 127.0.0.1\r\nSec-WebSocket-Protocol: robotraconteur.robotraconteur.com\r\n"
+                    + "Upgrade: websocket\r\nConnection: Upgrade\r\n"
+                    + "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n";
+
+                var r1 = await WebSocketHandshakeStatus(host, port, valid + "X-Empty:\r\n");
+                RRAssert.AreEqual(r1, "HTTP/1.1 101 Switching Protocols");
+
+                var r2 = await WebSocketHandshakeStatus(host, port, valid + "BrokenHeader\r\n");
+                RRAssert.AreEqual(r2, "HTTP/1.1 400 Bad Request");
+            }
+            Console.WriteLine("TcpWebSocketHeaderCaseTest.TestWebSocketHandshakeMalformedHeaderLines passed");
+        }
     }
 }

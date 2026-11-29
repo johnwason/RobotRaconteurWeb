@@ -312,6 +312,7 @@ namespace RobotRaconteurTest
                         await BrowserWebSocketTransportTest.TestBrowserWebSocketConnect();
 
                         await TcpWebSocketHeaderCaseTest.TestWebSocketHandshakeHeaderCase();
+                        await TcpWebSocketHeaderCaseTest.TestWebSocketHandshakeMalformedHeaderLines();
 
                         await AsyncStreamStalledWriteTest.TestStalledWriteReceiveTimeout();
 

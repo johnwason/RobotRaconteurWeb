@@ -549,6 +549,8 @@ namespace RobotRaconteurSharp
                     bool firstline = true;
 
                     int trycount2 = 0;
+                    // A header line without ':' is answered with 400 once the header has been read
+                    bool malformed_header = false;
 
                     // HTTP header names are case-insensitive
                     var request = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -604,7 +606,7 @@ namespace RobotRaconteurSharp
                         {
                             var f = line.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
 
-                            if (f[0] != "GET" || !f[2].StartsWith("HTTP"))
+                            if (f.Length < 3 || f[0] != "GET" || !f[2].StartsWith("HTTP"))
                             {
                                 tcpc.Close();
                                 return;
@@ -616,10 +618,14 @@ namespace RobotRaconteurSharp
                         }
                         else
                         {
-                            var f = line.Split(new char[] { ':' }, 2, StringSplitOptions.RemoveEmptyEntries);
-
+                            // No RemoveEmptyEntries: an empty header value is valid and becomes ""
+                            var f = line.Split(new char[] { ':' }, 2);
+                            if (f.Length < 2)
+                            {
+                                malformed_header = true;
+                            }
                             // A repeated header is combined into one comma-separated value
-                            if (request.ContainsKey(f[0].Trim()))
+                            else if (request.ContainsKey(f[0].Trim()))
                             {
                                 request[f[0].Trim()] = request[f[0].Trim()] + ", " + f[1].Trim();
                             }
@@ -640,9 +646,9 @@ namespace RobotRaconteurSharp
                         }
                     }
 
-                    string error = null;
+                    string error = malformed_header ? "400 Bad Request" : null;
 
-                    if (!request.ContainsKey("Upgrade") || !request.ContainsKey("Sec-WebSocket-Key") || !request.ContainsKey("Sec-WebSocket-Version"))
+                    if (error == null && (!request.ContainsKey("Upgrade") || !request.ContainsKey("Sec-WebSocket-Key") || !request.ContainsKey("Sec-WebSocket-Version")))
                     {
                         error = "426 Upgrade Required";
                     }
