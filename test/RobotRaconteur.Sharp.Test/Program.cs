@@ -113,6 +113,7 @@ namespace RobotRaconteurTest
                         RobDefTest.RunRobDefNoServiceNameTest();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
+                        await ServiceTests.RunTcpWebSocketLoopback();
                         await ServiceTests.RunLocalLoopback();
 
                         await AttributesTest.RunAttributesTest();

@@ -57,6 +57,22 @@ namespace RobotRaconteurSharp.Test
             }
         }
 
+        // Full service test over rr+ws to the TcpTransport server
+        static public async Task RunTcpWebSocketLoopback()
+        {
+            using (var nodes = new TestNodeConfig("testprog", true, false, false))
+            {
+                Func<string[], string[]> ws = u => u.Select(x => x.Replace("rr+tcp://", "rr+ws://")).ToArray();
+                var urls = ws(nodes.GetServiceUrl("RobotRaconteurTestService"));
+                var auth_urls = ws(nodes.GetServiceUrl("RobotRaconteurTestService_auth"));
+                var urls2 = ws(nodes.GetServiceUrl("RobotRaconteurTestService2"));
+
+                var test = new ServiceTests(nodes.client_node, urls, auth_urls, urls2);
+                await test.LoopbackTest();
+                await test.LoopbackTest2();
+            }
+        }
+
         static public async Task RunLocalLoopback()
         {
             using (var nodes = new TestNodeConfig("testprog", false, true, false))
