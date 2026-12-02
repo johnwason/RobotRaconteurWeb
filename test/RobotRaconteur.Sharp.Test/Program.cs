@@ -132,6 +132,7 @@ namespace RobotRaconteurTest
 
                         await AttributesTest.RunAttributesTest();
                         await SpecialRequestSingleEntryTest.RunTestSpecialRequestSingleEntry();
+                        await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -484,6 +485,11 @@ namespace RobotRaconteurTest
                 case "robdefunique":
                     {
                         RobDefUniqueNamesTests.RunTestUniqueNames();
+                        break;
+                    }
+                case "protocolreplyqueue":
+                    {
+                        await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
                         break;
                     }
                 case "subupdatefilter":

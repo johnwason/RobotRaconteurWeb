@@ -702,10 +702,57 @@ namespace RobotRaconteurSharp
             return Task.FromResult(0);
         }
 
+        // Maximum number of messages waiting in send_queue (as Core)
+        const int MaxSendQueue = 16384;
+
+        // A reply to a protocol request (StreamOp, EndpointCheckCapability)
+        static bool IsProtocolReply(Message m)
+        {
+            if (m.entries.Count != 1) return false;
+            var t = m.entries[0].EntryType;
+            return t == MessageEntryType.StreamOpRet || t == MessageEntryType.EndpointCheckCapabilityRet;
+        }
+
         public virtual async Task SendMessage(Message m, CancellationToken cancel)
         {
 
             TaskCompletionSource<int> waiter = null;
+
+            bool protocol_violation = false;
+            lock (this)
+            {
+                if (!m_Connected) throw new ConnectionException("Transport connection closed");
+                if (sending)
+                {
+                    // A peer has at most one protocol request (StreamOp, EndpointCheckCapability) outstanding: it
+                    // waits for the reply before sending the next. If the reply to an earlier one has not even started
+                    // to be written, the peer sent another without reading, and each such request would queue one more
+                    // reply for as long as it keeps sending. Close the connection (as Core)
+                    if (IsProtocolReply(m))
+                    {
+                        foreach (var q in send_queue)
+                        {
+                            if (IsProtocolReply(q.Item2))
+                            {
+                                protocol_violation = true;
+                                break;
+                            }
+                        }
+                    }
+                    // Bound the queue so a peer that does not read cannot grow it without limit
+                    if (!protocol_violation && send_queue.Count >= MaxSendQueue)
+                    {
+                        RRLogFuncs.LogDebug("Send queue full, dropping message", node, RobotRaconteur_LogComponent.Transport, endpoint: LocalEndpoint);
+                        throw new ProtocolException("Transport send queue full");
+                    }
+                }
+            }
+            if (protocol_violation)
+            {
+                RRLogFuncs.LogDebug("Protocol request received while the reply to an earlier one is still queued, closing", node, RobotRaconteur_LogComponent.Transport, endpoint: LocalEndpoint);
+                Close();
+                throw new ProtocolException("Protocol request received before the previous reply was read");
+            }
 
             lock (this)
             {
