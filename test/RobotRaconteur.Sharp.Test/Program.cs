@@ -141,6 +141,7 @@ namespace RobotRaconteurTest
                         TcpPortZeroTest.TestPortZeroSamePort();
                         await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
                         await Http404ResponseTest.TestHttp404HasBlankLine();
+                        await EndpointRemovedOnCloseTest.RunTestEndpointRemovedOnClose();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -618,6 +619,11 @@ namespace RobotRaconteurTest
                 case "robdefconststruct":
                     {
                         RobDefConstantStructTests.RunTestConstantStructChain();
+                        break;
+                    }
+                case "endpointremovedonclose":
+                    {
+                        await EndpointRemovedOnCloseTest.RunTestEndpointRemovedOnClose();
                         break;
                     }
                 case "subupdatefilter":

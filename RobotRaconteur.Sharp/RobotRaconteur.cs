@@ -1428,11 +1428,43 @@ namespace RobotRaconteurSharp
                 transport_count++;
                 c.TransportID = transport_count;
                 transports.Add(transport_count, c);
+                c.TransportListeners += ServerEndpointTransportListener;
 #if RR_LOG_TRACE
                 LogTrace(string.Format("Transport {0} registered", c.UrlSchemeString), this, component: RobotRaconteur_LogComponent.Node);
 #endif
                 return transport_count;
             }
+        }
+
+        // A service client whose transport connection closed is removed from the node and its service, as Core does,
+        // instead of staying until the endpoint inactivity timeout
+        private void ServerEndpointTransportListener(Transport transport, TransportListenerEventType ev, object parameter)
+        {
+            if (ev != TransportListenerEventType.TransportConnectionClosed || !(parameter is uint ep) || ep == 0)
+            {
+                return;
+            }
+            ServerEndpoint se;
+            lock (endpoints)
+            {
+                endpoints.TryGetValue(ep, out var e);
+                se = e as ServerEndpoint;
+            }
+            if (se == null || se.transport != transport.TransportID)
+            {
+                return;
+            }
+            Task.Run(() =>
+            {
+                try
+                {
+                    se.service.RemoveClient(se);
+                }
+                catch (Exception exp)
+                {
+                    LogDebug("Error removing closed client endpoint: " + exp.Message, this, component: RobotRaconteur_LogComponent.Node, endpoint: ep);
+                }
+            }).IgnoreResult();
         }
 
 #pragma warning disable 1591

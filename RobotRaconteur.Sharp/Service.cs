@@ -1067,7 +1067,11 @@ namespace RobotRaconteurSharp
 
             lock (client_endpoints)
             {
-                client_endpoints.Remove(cendpoint.LocalEndpoint);
+                // Already removed (DisconnectClient, then the connection closed): report it once
+                if (!client_endpoints.Remove(cendpoint.LocalEndpoint))
+                {
+                    return;
+                }
             }
             node.DeleteEndpoint(cendpoint);
 
