@@ -35,6 +35,8 @@ namespace RobotRaconteurSharp
     {
         public uint LocalEndpoint { get { return m_LocalEndpoint; } }
         protected uint m_LocalEndpoint = 0;
+        // Set by the first ConnectClient on this connection (see ProcessMessage)
+        bool connect_client_claimed = false;
         public uint RemoteEndpoint { get { return m_RemoteEndpoint; } }
         protected uint m_RemoteEndpoint = 0;
 
@@ -449,10 +451,45 @@ namespace RobotRaconteurSharp
                     }
                 }
 
+                // A connection takes one client endpoint. SpecialRequest creates and registers the ServerEndpoint for
+                // a ConnectClient, so a second one must be refused before it runs: checking after the reply left the
+                // new endpoint registered until the endpoint inactivity timeout. Messages are processed concurrently,
+                // so the first ConnectClient claims the connection until its reply is known.
+                bool connect_request = mes.entries.Count == 1 && (mes.entries[0].EntryType == MessageEntryType.ConnectClient
+                    || mes.entries[0].EntryType == MessageEntryType.ConnectClientCombined);
+                if (connect_request)
+                {
+                    bool refuse;
+                    lock (this)
+                    {
+                        refuse = m_LocalEndpoint != 0 || connect_client_claimed;
+                        connect_client_claimed = true;
+                    }
+                    if (refuse)
+                    {
+                        Close();
+                        return;
+                    }
+                }
 
-
-
-                Message ret = await parent.SpecialRequest(mes).ConfigureAwait(false);
+                Message ret;
+                try
+                {
+                    ret = await parent.SpecialRequest(mes).ConfigureAwait(false);
+                }
+                catch
+                {
+                    if (connect_request)
+                    {
+                        lock (this) { connect_client_claimed = false; }
+                    }
+                    throw;
+                }
+                if (connect_request && (ret == null || ret.entries.Count == 0 || ret.entries[0].Error != MessageErrorType.None))
+                {
+                    // The connect failed (e.g. unknown service or bad credentials): the client may try again
+                    lock (this) { connect_client_claimed = false; }
+                }
                 if (ret != null)
                 {
                     try

@@ -134,6 +134,7 @@ namespace RobotRaconteurTest
                         await SpecialRequestSingleEntryTest.RunTestSpecialRequestSingleEntry();
                         await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
                         await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
+                        await ConnectClientOnceTest.RunTestConnectClientOnce();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -502,6 +503,11 @@ namespace RobotRaconteurTest
                 case "createconnectionnodecheck":
                     {
                         await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
+                        break;
+                    }
+                case "connectclientonce":
+                    {
+                        await ConnectClientOnceTest.RunTestConnectClientOnce();
                         break;
                     }
                 case "subupdatefilter":
