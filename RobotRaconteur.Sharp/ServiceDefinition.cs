@@ -3220,17 +3220,13 @@ namespace RobotRaconteurSharp
             }
 
 
-            for (int i = 0; i < Values.Count - 1; i++)
+            // Sets, not a comparison of every pair: a definition pulled from a service could make the check quadratic
+            var names = new HashSet<string>();
+            var values = new HashSet<int>();
+            foreach (var e in Values)
             {
-                var e = Values[i];
-                for (int j = i + 1; j < Values.Count; j++)
-                {
-                    var e2 = Values[j];
-                    if (e.Value == e2.Value)
-                        return false;
-                    if (e.Name == e2.Name)
-                        return false;
-                }
+                if (!names.Add(e.Name) || !values.Add(e.Value))
+                    return false;
             }
             return true;
         }
@@ -3651,7 +3647,7 @@ namespace RobotRaconteurSharp
         internal static void VerifyParameters(List<TypeDefinition> p, ServiceDefinition def, Dictionary<string, ServiceDefinition> defs)
         {
 
-            var names = new List<string>();
+            var names = new HashSet<string>();
             foreach (var t in p)
 
             {
@@ -4262,7 +4258,7 @@ namespace RobotRaconteurSharp
 
             VerifyName(obj.Name, def, obj.ParseInfo);
 
-            var membernames = new List<string>();
+            var membernames = new HashSet<string>();
 
             foreach (var e in obj.Options)
             {
@@ -4361,7 +4357,7 @@ namespace RobotRaconteurSharp
             if (strut.EntryType != entry_type) throw new ServiceDefinitionVerifyException("Invalid EntryType in " + strut.Name, strut.ParseInfo);
 
             VerifyName(strut.Name, def, strut.ParseInfo);
-            var membernames = new List<string>();
+            var membernames = new HashSet<string>();
 
             foreach (var e in strut.Options)
 
