@@ -246,6 +246,9 @@ namespace RobotRaconteurSharp
                         var l3 = is_.ReadLine();
                         if (l3 == null)
                             throw new ServiceDefinitionParseException("Service definition line continuation must not be on last line", parse_info);
+                        // Count the joined line: a continued line is reported at its last physical line, and later
+                        // line numbers stay right
+                        parse_info.LineNumber = (parse_info.LineNumber ?? 0) + 1;
                         l3 = l3.TrimEnd(new char[] { '\r' });
 
                         if (l3.Contains('\0'))

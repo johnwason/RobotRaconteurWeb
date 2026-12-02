@@ -124,6 +124,7 @@ namespace RobotRaconteurTest
                         RobDefTypeWalkTests.RunTestTypeWalks();
                         RobDefCommaListTests.RunTestMemberCommaLists();
                         RobDefUniqueNamesTests.RunTestUniqueNames();
+                        RobDefContinuationTests.RunTestLineContinuationLineNumbers();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         await ServiceTests.RunTcpWebSocketLoopback();
@@ -526,6 +527,11 @@ namespace RobotRaconteurTest
                 case "findobjreftype":
                     {
                         await FindObjRefCachedTypeTest.TestCachedStubTypeChecked();
+                        break;
+                    }
+                case "robdefcontinuation":
+                    {
+                        RobDefContinuationTests.RunTestLineContinuationLineNumbers();
                         break;
                     }
                 case "subupdatefilter":
