@@ -125,6 +125,7 @@ namespace RobotRaconteurTest
                         RobDefCommaListTests.RunTestMemberCommaLists();
                         RobDefUniqueNamesTests.RunTestUniqueNames();
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
+                        RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         await ServiceTests.RunTcpWebSocketLoopback();
@@ -538,6 +539,11 @@ namespace RobotRaconteurTest
                 case "nodesetupportrange":
                     {
                         NodeSetupTcpPortRangeTest.TestTcpPortOutOfRange();
+                        break;
+                    }
+                case "robdefenumoverflow":
+                    {
+                        RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
                         break;
                     }
                 case "subupdatefilter":

@@ -3199,6 +3199,11 @@ namespace RobotRaconteurSharp
                         throw new ServiceDefinitionParseException("Enum first value must be specified", working_info);
                     }
 
+                    if ((values3.Last()).Value == int.MaxValue)
+                    {
+                        throw new ServiceDefinitionParseException("Enum implicit value out of range", working_info);
+                    }
+
                     enum_i.ImplicitValue = true;
                     enum_i.Value = (values3.Last()).Value + 1;
                     enum_i.HexValue = (values3.Last()).HexValue;
