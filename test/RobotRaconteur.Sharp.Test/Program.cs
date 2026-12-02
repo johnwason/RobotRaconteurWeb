@@ -122,6 +122,7 @@ namespace RobotRaconteurTest
 
                         RobDefTest.RunRobDefNoServiceNameTest();
                         RobDefTypeWalkTests.RunTestTypeWalks();
+                        RobDefCommaListTests.RunTestMemberCommaLists();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         await ServiceTests.RunTcpWebSocketLoopback();
@@ -472,6 +473,11 @@ namespace RobotRaconteurTest
                 case "robdeftypewalks":
                     {
                         RobDefTypeWalkTests.RunTestTypeWalks();
+                        break;
+                    }
+                case "commalist":
+                    {
+                        RobDefCommaListTests.RunTestMemberCommaLists();
                         break;
                     }
                 case "subupdatefilter":

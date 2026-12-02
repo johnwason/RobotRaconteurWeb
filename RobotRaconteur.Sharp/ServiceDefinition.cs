@@ -1296,43 +1296,77 @@ namespace RobotRaconteurSharp
             public List<string> Modifiers = new List<string>();
         }
 
-        internal static bool MemberDefinition_ParseCommaList(Regex r, string s, ref List<string> res)
+        static int MemberDefinition_SkipBlanks(string s, int pos)
         {
-            var r_empty = new Regex("^[ \\t]*$");
-            if (r_empty.IsMatch(s))
-            {
-                return true;
-            }
+            while (pos < s.Length && (s[pos] == ' ' || s[pos] == '\t'))
+                pos++;
+            return pos;
+        }
 
-            var r_match = r.Match(s);
-            if (!r_match.Success)
-            {
-                return false;
-            }
+        // Parse a comma separated list one element at a time. r_element starts with \G and matches one element, with
+        // its leading blanks, at the current position. The list used to be parsed by a regex that matched the first
+        // element and the whole remaining text, and then recursed on the remaining text: quadratic in the length of
+        // the list, and one stack frame per element (a long list overflowed the stack).
+        //
+        // params_format true: blanks are allowed around the commas and at the end, a comma must be followed by an
+        // element. params_format false: blanks are allowed before an element and before a comma, and a trailing
+        // comma is accepted.
+        internal static bool MemberDefinition_ParseCommaList(Regex r_element, string s, ref List<string> res, bool params_format)
+        {
+            int pos = 0;
+            int end = s.Length;
 
-            res.Add(r_match.Groups[1].Value);
-            if (r_match.Groups[2].Success)
+            while (true)
             {
-                if (!MemberDefinition_ParseCommaList(r, r_match.Groups[2].Value, ref res))
+                if (MemberDefinition_SkipBlanks(s, pos) == end)
+                {
+                    return true;
+                }
+
+                var r_match = r_element.Match(s, pos);
+                if (!r_match.Success)
                 {
                     return false;
                 }
+
+                res.Add(r_match.Groups[1].Value);
+                pos = r_match.Index + r_match.Length;
+
+                if (params_format)
+                {
+                    pos = MemberDefinition_SkipBlanks(s, pos);
+                    if (pos == end)
+                        return true;
+                    if (s[pos] != ',')
+                        return false;
+                    pos = MemberDefinition_SkipBlanks(s, pos + 1);
+                    if (pos == end)
+                        return false;
+                }
+                else
+                {
+                    if (pos == end)
+                        return true;
+                    pos = MemberDefinition_SkipBlanks(s, pos);
+                    if (pos == end || s[pos] != ',')
+                        return false;
+                    pos++;
+                }
             }
-            return true;
         }
 
         internal static bool MemberDefinition_ParseParameters(string s, ref List<string> res)
         {
-            var r_params = new Regex("^[ \\t]*(" + detail.ServiceDefinitionUtil.RR_TYPE_REGEX + "(?:\\[[0-9\\,\\*\\-]*\\])?(?:\\{\\w{1,16}\\})?[ \\t]+\\w+)(?:[ \\t]*,[ \\t]*([ -~\\t]*\\w[ -~\\t]*))?[ \\t]*$");
+            var r_param = new Regex("\\G[ \\t]*(" + detail.ServiceDefinitionUtil.RR_TYPE_REGEX + "(?:\\[[0-9\\,\\*\\-]*\\])?(?:\\{\\w{1,16}\\})?[ \\t]+\\w+)");
 
-            return MemberDefinition_ParseCommaList(r_params, s, ref res);
+            return MemberDefinition_ParseCommaList(r_param, s, ref res, true);
         }
 
         internal static bool MemberDefinition_ParseModifiers(string s, ref List<string> res)
         {
-            var r_modifiers = new Regex("^[ \\t]*(" + detail.ServiceDefinitionUtil.RR_NAME_REGEX + "(?:\\([\\w\\-\\+\\., \\t]*\\))?)(?:[ \\t]*,([ -~\\t]*))?$");
+            var r_modifier_element = new Regex("\\G[ \\t]*(" + detail.ServiceDefinitionUtil.RR_NAME_REGEX + "(?:\\([\\w\\-\\+\\., \\t]*\\))?)");
 
-            if (!MemberDefinition_ParseCommaList(r_modifiers, s, ref res))
+            if (!MemberDefinition_ParseCommaList(r_modifier_element, s, ref res, false))
             {
                 return false;
             }
