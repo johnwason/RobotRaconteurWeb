@@ -908,6 +908,25 @@ namespace RobotRaconteurSharp
             if (config.GetOptionOrDefaultAsBool("local-enable"))
             {
                 local_transport = new LocalTransport(node);
+                // Register and configure the transport before its server starts: a connection accepted earlier could
+                // not reply (no transport id yet) and kept the default settings
+                node.RegisterTransport(local_transport);
+
+                if (config.GetOptionOrDefaultAsBool("disable-message4"))
+                {
+                    local_transport.DisableMessage4 = true;
+                }
+
+                /*if (config.GetOptionOrDefaultAsBool("disable-stringtable"))
+                {
+                    local_transport.SetDisableStringTable(true);
+                }*/
+
+                if (config.GetOptionOrDefaultAsBool("jumbo-message"))
+                {
+                    local_transport.MaxMessageSize = (100 * 1024 * 1024);
+                }
+
                 if (config.GetOptionOrDefaultAsBool("local-start-server"))
                 {
                     //bool publicServer = config.GetOptionOrDefaultAsBool("local-server-public");
@@ -949,22 +968,6 @@ namespace RobotRaconteurSharp
                 //  Always announces due to file watching by clients
                 //}
 
-                if (config.GetOptionOrDefaultAsBool("disable-message4"))
-                {
-                    local_transport.DisableMessage4 = true;
-                }
-
-                /*if (config.GetOptionOrDefaultAsBool("disable-stringtable"))
-                {
-                    local_transport.SetDisableStringTable(true);
-                }*/
-
-                if (config.GetOptionOrDefaultAsBool("jumbo-message"))
-                {
-                    local_transport.MaxMessageSize = (100 * 1024 * 1024);
-                }
-
-                node.RegisterTransport(local_transport);
             }
             if (!string.IsNullOrEmpty(nodeId))
             {
@@ -998,15 +1001,10 @@ namespace RobotRaconteurSharp
             if (config.GetOptionOrDefaultAsBool("tcp-enable"))
             {
                 tcp_transport = new TcpTransport(node);
-                if (config.GetOptionOrDefaultAsBool("tcp-start-server-sharer"))
-                {
-                    tcp_transport.StartServerUsingPortSharer();
-                }
-                if (config.GetOptionOrDefaultAsBool("tcp-start-server"))
-                {
-                    bool localhostOnly = config.GetOptionOrDefaultAsBool("tcp-listen-localhost");
-                    tcp_transport.StartServer(tcpPort, localhostOnly);
-                }
+                // Register and configure the transport before its server starts. Each accepted connection copies
+                // RequireTls and the message settings, so one accepted earlier stayed plaintext on a node that requires
+                // TLS, and could not reply before the transport was registered
+                node.RegisterTransport(tcp_transport);
 
                 if (config.GetOptionOrDefaultAsBool("disable-message4"))
                 {
@@ -1021,44 +1019,6 @@ namespace RobotRaconteurSharp
                 if (config.GetOptionOrDefaultAsBool("jumbo-message"))
                 {
                     tcp_transport.MaxMessageSize = (100 * 1024 * 1024);
-                }
-
-                if (config.GetOptionOrDefaultAsBool("discovery-listening-enable"))
-                {
-                    IPNodeDiscoveryFlags listenFlags = 0;
-
-                    if (config.GetOptionOrDefaultAsBool("tcp-ipv4-discovery"))
-                    {
-                        listenFlags |= IPNodeDiscoveryFlags.IPv4Broadcast;
-                    }
-                    if (config.GetOptionOrDefaultAsBool("tcp-ipv6-discovery"))
-                    {
-                        listenFlags |= IPNodeDiscoveryFlags.LinkLocal;
-                    }
-
-                    if (listenFlags != 0)
-                    {
-                        tcp_transport.EnableNodeDiscoveryListening(listenFlags);
-                    }
-                }
-
-                if (config.GetOptionOrDefaultAsBool("discovery-announce-enable"))
-                {
-                    IPNodeDiscoveryFlags announceFlags = 0;
-
-                    if (config.GetOptionOrDefaultAsBool("tcp-ipv4-discovery"))
-                    {
-                        announceFlags |= IPNodeDiscoveryFlags.IPv4Broadcast;
-                    }
-                    if (config.GetOptionOrDefaultAsBool("tcp-ipv6-discovery"))
-                    {
-                        announceFlags |= IPNodeDiscoveryFlags.LinkLocal;
-                    }
-
-                    if (announceFlags != 0)
-                    {
-                        tcp_transport.EnableNodeAnnounce(announceFlags);
-                    }
                 }
 
                 if (config.GetOptionOrDefaultAsBool("load-tls"))
@@ -1107,7 +1067,59 @@ namespace RobotRaconteurSharp
                     }
                 }
 
-                node.RegisterTransport(tcp_transport);
+                if (config.GetOptionOrDefaultAsBool("tcp-start-server-sharer"))
+                {
+                    tcp_transport.StartServerUsingPortSharer();
+                }
+                if (config.GetOptionOrDefaultAsBool("tcp-start-server"))
+                {
+                    bool localhostOnly = config.GetOptionOrDefaultAsBool("tcp-listen-localhost");
+                    tcp_transport.StartServer(tcpPort, localhostOnly);
+                }
+
+
+
+
+                if (config.GetOptionOrDefaultAsBool("discovery-listening-enable"))
+                {
+                    IPNodeDiscoveryFlags listenFlags = 0;
+
+                    if (config.GetOptionOrDefaultAsBool("tcp-ipv4-discovery"))
+                    {
+                        listenFlags |= IPNodeDiscoveryFlags.IPv4Broadcast;
+                    }
+                    if (config.GetOptionOrDefaultAsBool("tcp-ipv6-discovery"))
+                    {
+                        listenFlags |= IPNodeDiscoveryFlags.LinkLocal;
+                    }
+
+                    if (listenFlags != 0)
+                    {
+                        tcp_transport.EnableNodeDiscoveryListening(listenFlags);
+                    }
+                }
+
+                if (config.GetOptionOrDefaultAsBool("discovery-announce-enable"))
+                {
+                    IPNodeDiscoveryFlags announceFlags = 0;
+
+                    if (config.GetOptionOrDefaultAsBool("tcp-ipv4-discovery"))
+                    {
+                        announceFlags |= IPNodeDiscoveryFlags.IPv4Broadcast;
+                    }
+                    if (config.GetOptionOrDefaultAsBool("tcp-ipv6-discovery"))
+                    {
+                        announceFlags |= IPNodeDiscoveryFlags.LinkLocal;
+                    }
+
+                    if (announceFlags != 0)
+                    {
+                        tcp_transport.EnableNodeAnnounce(announceFlags);
+                    }
+                }
+
+
+
             }
 
             /*if (config.GetOptionOrDefaultAsBool("hardware-enable"))
@@ -1134,6 +1146,7 @@ namespace RobotRaconteurSharp
             if (config.GetOptionOrDefaultAsBool("intra-enable"))
             {
                 intra_transport = new IntraTransport(node);
+                node.RegisterTransport(intra_transport);
                 if (config.GetOptionOrDefaultAsBool("intra-start-server"))
                 {
                     intra_transport.StartServer();
@@ -1142,8 +1155,6 @@ namespace RobotRaconteurSharp
                 {
                     intra_transport.StartClient();
                 }
-
-                node.RegisterTransport(intra_transport);
             }
 
             /*if (config.GetOptionOrDefaultAsBool("disable-timeouts"))
