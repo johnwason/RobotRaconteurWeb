@@ -121,6 +121,7 @@ namespace RobotRaconteurTest
                         ErrorMappingTests.TestArgumentOutOfRangeMapping();
 
                         RobDefTest.RunRobDefNoServiceNameTest();
+                        RobDefTypeWalkTests.RunTestTypeWalks();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         await ServiceTests.RunTcpWebSocketLoopback();
@@ -466,6 +467,11 @@ namespace RobotRaconteurTest
                 case "packenum":
                     {
                         MessageSerializationTest.TestPackEnumContainers();
+                        break;
+                    }
+                case "robdeftypewalks":
+                    {
+                        RobDefTypeWalkTests.RunTestTypeWalks();
                         break;
                     }
                 case "subupdatefilter":

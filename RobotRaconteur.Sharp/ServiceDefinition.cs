@@ -3975,81 +3975,79 @@ namespace RobotRaconteurSharp
             public List<rrimplements> implements = new List<rrimplements>();
         };
 
-        internal static rrimplements get_implements(ServiceEntryDefinition obj, ServiceDefinition def, Dictionary<string, ServiceDefinition> defs, string rootobj = "", HashSet<string> parent_objs = null)
+        internal static rrimplements get_implements(ServiceEntryDefinition obj, ServiceDefinition def, Dictionary<string, ServiceDefinition> defs)
         {
+            // Each object's inherited types are collected once: walking the implements tree once per path took 2^N
+            // steps (and built 2^N nodes) for a chain where each object implements the earlier ones
+            var done = new Dictionary<string, HashSet<string>>();
+            var direct = get_implements_direct(obj, def, defs);
+            get_implements_all(obj, def, defs, done, new HashSet<string>());
             var out_ = new rrimplements();
             out_.obj = obj;
             out_.name = def.Name + "." + obj.Name;
-
-            if (rootobj == "") rootobj = out_.name;
-
-            parent_objs = parent_objs == null ? new HashSet<string>() : new HashSet<string>(parent_objs);
-            parent_objs.Add(out_.name);
-
-            foreach (var e in obj.Implements)
-
+            foreach (var d in direct)
             {
+                out_.implements.Add(new rrimplements() { name = d.Item1, obj = d.Item3 });
+            }
+            return out_;
+        }
+
+        // The objects obj implements directly: (qualified name, service definition, object)
+        static List<Tuple<string, ServiceDefinition, ServiceEntryDefinition>> get_implements_direct(ServiceEntryDefinition obj, ServiceDefinition def, Dictionary<string, ServiceDefinition> defs)
+        {
+            var ret = new List<Tuple<string, ServiceDefinition, ServiceEntryDefinition>>();
+            foreach (var e in obj.Implements)
+            {
+                ServiceDefinition def2;
+                ServiceEntryDefinition obj2;
                 if (!e.Contains("."))
                 {
-
-
-                    ServiceEntryDefinition obj2;
+                    def2 = def;
                     if (!def.Objects.TryGetValue(e, out obj2))
                         throw new ServiceDefinitionVerifyException("Object \"" + def.Name + "." + e + " not found to implement", obj.ParseInfo);
-
-                    if (rootobj == (def.Name + "." + obj2.Name)) throw new ServiceDefinitionVerifyException("Recursive implements between \"" + rootobj + "\" and \"" + def.Name + "." + obj2.Name + "\"", obj.ParseInfo);
-
-                    if (parent_objs.Contains(def.Name + "." + obj2.Name)) throw new ServiceDefinitionVerifyException("Recursive implements between \"" + out_.name + "\" and \"" + def.Name + "." + obj2.Name + "\"", obj.ParseInfo);
-
-                    rrimplements imp2 = get_implements(obj2, def, defs, rootobj, parent_objs);
-                    out_.implements.Add(imp2);
                 }
                 else
                 {
                     var s1 = SplitQualifiedName(e);
-
-                    ServiceDefinition def2;
                     if (!defs.TryGetValue(s1.Item1, out def2))
                         throw new ServiceDefinitionVerifyException("Service definition \"" + e + "\" not found to implement", obj.ParseInfo);
-
-                    ServiceEntryDefinition obj2;
                     if (!def2.Objects.TryGetValue(s1.Item2, out obj2))
                         throw new ServiceDefinitionVerifyException("Object \"" + e + "\" not found to implement", obj.ParseInfo);
-
-                    if (rootobj == (def2.Name + "." + obj2.Name)) throw new ServiceDefinitionVerifyException("Recursive implements between \"" + rootobj + "\" and \"" + def2.Name + "." + obj2.Name + "\"", obj.ParseInfo);
-
-                    if (parent_objs.Contains(def2.Name + "." + obj2.Name)) throw new ServiceDefinitionVerifyException("Recursive implements between \"" + out_.name + "\" and \"" + def2.Name + "." + obj2.Name + "\"", obj.ParseInfo);
-
-                    rrimplements imp2 = get_implements(obj2, def2, defs, rootobj, parent_objs);
-                    out_.implements.Add(imp2);
                 }
-
-
-
-
+                ret.Add(Tuple.Create(def2.Name + "." + obj2.Name, def2, obj2));
             }
+            return ret;
+        }
 
-            foreach (var r in out_.implements)
+        // All the types obj inherits, checking on the way that each object directly implements every type its
+        // implemented types inherit
+        static HashSet<string> get_implements_all(ServiceEntryDefinition obj, ServiceDefinition def, Dictionary<string, ServiceDefinition> defs, Dictionary<string, HashSet<string>> done, HashSet<string> visiting)
+        {
+            string name = def.Name + "." + obj.Name;
+            if (done.TryGetValue(name, out var r))
             {
-                foreach (var r2 in r.implements)
+                return r;
+            }
+            visiting.Add(name);
+            var direct = get_implements_direct(obj, def, defs);
+            var direct_names = new HashSet<string>(direct.Select(x => x.Item1));
+            var all = new HashSet<string>(direct_names);
+            foreach (var d in direct)
+            {
+                if (visiting.Contains(d.Item1)) throw new ServiceDefinitionVerifyException("Recursive implements between \"" + name + "\" and \"" + d.Item1 + "\"", obj.ParseInfo);
+                var inherited = get_implements_all(d.Item3, d.Item2, defs, done, visiting);
+                foreach (var i in inherited)
                 {
-                    bool found = false;
-                    foreach (var r3 in out_.implements)
+                    if (!direct_names.Contains(i))
                     {
-                        if (r2.name == r3.name)
-                        {
-                            found = true;
-                            break;
-                        }
+                        throw new ServiceDefinitionVerifyException("Object \"" + name + "\" does not implement inherited type \"" + i + "\"", obj.ParseInfo);
                     }
-                    if (!found)
-                    {
-                        throw new ServiceDefinitionVerifyException("Object \"" + out_.name + "\" does not implement inherited type \"" + r2.name + "\"", obj.ParseInfo);
-                    }
+                    all.Add(i);
                 }
             }
-            return out_;
-
+            visiting.Remove(name);
+            done[name] = all;
+            return all;
         }
 
         internal static bool CompareTypeDefinition(ServiceDefinition d1, TypeDefinition t1, ServiceDefinition d2, TypeDefinition t2)
@@ -4282,14 +4280,22 @@ namespace RobotRaconteurSharp
         }
 
 
-        internal static void VerifyStructure_check_recursion(ServiceEntryDefinition strut, Dictionary<string, ServiceDefinition> defs, ref HashSet<string> names, DataTypes entry_type)
+        // Checks that no pod or namedarray contains itself. done holds the types already checked: walking every path
+        // took 2^N steps for a chain where each type uses the earlier one twice. Names are qualified, so a type that
+        // uses a type with the same name from another service definition is not taken for recursion
+        internal static void VerifyStructure_check_recursion(ServiceEntryDefinition strut, Dictionary<string, ServiceDefinition> defs, HashSet<string> visiting, HashSet<string> done, DataTypes entry_type)
         {
             if (strut.EntryType != entry_type && strut.EntryType != DataTypes.namedarray_t)
             {
                 throw new InternalErrorException("");
             }
 
-            names.Add(strut.Name);
+            string name = strut.ResolveQualifiedName();
+            if (done.Contains(name))
+            {
+                return;
+            }
+            visiting.Add(name);
 
             foreach (MemberDefinition e in strut.Members.Values)
 
@@ -4304,15 +4310,16 @@ namespace RobotRaconteurSharp
                     if (et_def == null) throw new InternalErrorException("");
                     if (et_def.EntryType != entry_type && et_def.EntryType != DataTypes.namedarray_t) throw new InternalErrorException("");
 
-                    if (names.Contains(et_def.Name))
+                    if (visiting.Contains(et_def.ResolveQualifiedName()))
                     {
                         throw new ServiceDefinitionVerifyException("Recursive namedarray/pod detected in " + strut.Name, strut.ParseInfo);
                     }
 
-                    var names2 = new HashSet<string>(names);
-                    VerifyStructure_check_recursion(et_def, defs, ref names2, entry_type);
+                    VerifyStructure_check_recursion(et_def, defs, visiting, done, entry_type);
                 }
             }
+            visiting.Remove(name);
+            done.Add(name);
         }
 
         internal static void VerifyStructure_common(ServiceEntryDefinition strut, ServiceDefinition def, Dictionary<string, ServiceDefinition> defs, ref List<Exception> warnings, DataTypes entry_type)
@@ -4422,8 +4429,7 @@ namespace RobotRaconteurSharp
 
             if (entry_type == DataTypes.pod_t)
             {
-                var n = new HashSet<string>();
-                VerifyStructure_check_recursion(strut, defs, ref n, DataTypes.pod_t);
+                VerifyStructure_check_recursion(strut, defs, new HashSet<string>(), new HashSet<string>(), DataTypes.pod_t);
             }
 
             if (entry_type == DataTypes.namedarray_t)
@@ -4756,61 +4762,82 @@ namespace RobotRaconteurSharp
 
         public static int EstimatePodPackedElementSize(ServiceEntryDefinition def, Dictionary<string, ServiceDefinition> other_defs = null, RobotRaconteurNode node = null, object client = null)
         {
-            int s = 16;
+            return (int)EstimatePodPackedElementSize1(def, other_defs, node, client, new Dictionary<string, long>(), new HashSet<string>());
+        }
+
+        // Each pod's size is computed once (memo): computing it along every path took 2^N steps for a chain where each
+        // pod uses the earlier one twice. visiting rejects a pod that contains itself, which overflowed the stack
+        static long EstimatePodPackedElementSize1(ServiceEntryDefinition def, Dictionary<string, ServiceDefinition> other_defs, RobotRaconteurNode node, object client, Dictionary<string, long> memo, HashSet<string> visiting)
+        {
+            string qname = def.ResolveQualifiedName();
+            if (memo.TryGetValue(qname, out var cached))
+            {
+                return cached;
+            }
+            if (!visiting.Add(qname))
+            {
+                throw new ServiceDefinitionException("Recursive pod detected in " + def.Name);
+            }
+            long s = 16;
             s += ArrayBinaryWriter.GetStringByteCount8(def.Name);
             foreach (var m in def.Members.Values)
 
             {
                 var p = m as PropertyDefinition;
+                long array_count = 1;
+                if (p.Type.ArrayType != DataTypes_ArrayTypes.none)
+                {
+                    foreach (var l in p.Type.ArrayLength)
+                    {
+                        array_count *= l;
+                        if (array_count > int.MaxValue) throw new ServiceDefinitionException("Pod field array too large in " + def.Name);
+                    }
+                }
+                s += 16;
+                s += ArrayBinaryWriter.GetStringByteCount8(p.Name);
                 if (DataTypeUtil.IsNumber(p.Type.Type))
                 {
-                    s += 16;
-                    s += ArrayBinaryWriter.GetStringByteCount8(p.Name);
-                    int array_count;
-                    if (p.Type.ArrayType == DataTypes_ArrayTypes.none)
-                    {
-                        array_count = 1;
-                    }
-                    else
-                    {
-                        array_count = (int)p.Type.ArrayLength.Aggregate(1, (x, y) => x * y); ;
-                    }
-                    s += (int)DataTypeUtil.size(p.Type.Type) * array_count;
+                    s += (long)DataTypeUtil.size(p.Type.Type) * array_count;
                 }
                 else
                 {
                     var nt = (ServiceEntryDefinition)(p.Type.ResolveNamedType(other_defs, node, client));
-                    s += 16;
-                    s += ArrayBinaryWriter.GetStringByteCount8(p.Name);
                     s += ArrayBinaryWriter.GetStringByteCount8(nt.ResolveQualifiedName());
-                    int array_count;
-                    if (p.Type.ArrayType == DataTypes_ArrayTypes.none)
-                    {
-                        array_count = 1;
-                    }
-                    else
-                    {
-                        array_count = (int)p.Type.ArrayLength.Aggregate(1, (x, y) => x * y);
-                    }
-                    s += EstimatePodPackedElementSize(nt, other_defs, node, client) * array_count;
+                    s += EstimatePodPackedElementSize1(nt, other_defs, node, client, memo, visiting) * array_count;
                 }
+                if (s > int.MaxValue) throw new ServiceDefinitionException("Pod too large: " + def.Name);
             }
+            visiting.Remove(qname);
+            memo[qname] = s;
             return s;
         }
 
         public static Tuple<DataTypes, int> GetNamedArrayElementTypeAndCount(ServiceEntryDefinition def, Dictionary<string, ServiceDefinition> other_defs = null, RobotRaconteurNode node = null, object client = null, HashSet<string> n = null)
         {
-            if (n == null) n = new HashSet<string>();
+            return GetNamedArrayElementTypeAndCount1(def, other_defs, node, client, n ?? new HashSet<string>(), new Dictionary<string, Tuple<DataTypes, int>>());
+        }
 
+        // Each namedarray is counted once (memo): counting along every path took 2^N steps for a chain where each type
+        // uses the earlier one twice. Names are qualified (a namedarray holding a same-named namedarray from another
+        // definition is not recursive). The count is checked: a zero-length field, or nested arrays whose product
+        // wrapped, gave an element count of 0, which callers divide by
+        static Tuple<DataTypes, int> GetNamedArrayElementTypeAndCount1(ServiceEntryDefinition def, Dictionary<string, ServiceDefinition> other_defs, RobotRaconteurNode node, object client, HashSet<string> n, Dictionary<string, Tuple<DataTypes, int>> memo)
+        {
             if (def.EntryType != DataTypes.namedarray_t)
             {
                 throw new InvalidOperationException("Argument must be an namedarray");
             }
 
-            n.Add(def.Name);
+            string qname = def.ResolveQualifiedName();
+            if (memo.TryGetValue(qname, out var cached))
+            {
+                return cached;
+            }
+
+            n.Add(qname);
 
             DataTypes element_type = DataTypes.void_t;
-            int element_count = 0;
+            long element_count = 0;
 
             if (def.Members.Count == 0)
             {
@@ -4820,7 +4847,7 @@ namespace RobotRaconteurSharp
             foreach (var e in def.Members.Values)
 
             {
-                int field_element_count = 1;
+                long field_element_count = 1;
 
                 var p = e as PropertyDefinition;
                 if (p == null) throw new ServiceDefinitionException("Invalid member type in namedarray: " + def.Name);
@@ -4837,7 +4864,11 @@ namespace RobotRaconteurSharp
 
                 if (p.Type.ArrayType != DataTypes_ArrayTypes.none)
                 {
-                    field_element_count = (int)p.Type.ArrayLength.Aggregate(1, (x, y) => x * y);
+                    foreach (var l in p.Type.ArrayLength)
+                    {
+                        field_element_count *= l;
+                        if (field_element_count > int.MaxValue) throw new ServiceDefinitionException("namedarray too large: " + def.Name);
+                    }
                 }
 
                 if (DataTypeUtil.IsNumber(p.Type.Type))
@@ -4855,18 +4886,17 @@ namespace RobotRaconteurSharp
                 }
                 else if (p.Type.Type == DataTypes.namedtype_t)
                 {
-                    var nt_def = p.Type.ResolveNamedType();
+                    var nt_def = p.Type.ResolveNamedType(other_defs, node, client);
                     var et_def = nt_def as ServiceEntryDefinition;
                     if (et_def == null) throw new InternalErrorException("");
                     if (et_def.EntryType != DataTypes.namedarray_t) throw new InternalErrorException("");
 
-                    if (n.Contains(et_def.Name))
+                    if (n.Contains(et_def.ResolveQualifiedName()))
                     {
                         throw new ServiceDefinitionException("Recursive namedarray detected in " + def.Name);
                     }
 
-                    var n2 = new HashSet<string>(n);
-                    var v = GetNamedArrayElementTypeAndCount(et_def, other_defs, node, client, n2);
+                    var v = GetNamedArrayElementTypeAndCount1(et_def, other_defs, node, client, n, memo);
                     if (element_type == DataTypes.void_t)
                     {
                         element_type = v.Item1;
@@ -4883,10 +4913,22 @@ namespace RobotRaconteurSharp
                 {
                     throw new ServiceDefinitionException("Invalid namedarray field in " + def.Name);
                 }
+
+                if (element_count > int.MaxValue)
+                {
+                    throw new ServiceDefinitionException("namedarray too large: " + def.Name);
+                }
             }
 
-            return Tuple.Create(element_type, element_count);
+            if (element_count == 0)
+            {
+                throw new ServiceDefinitionException("namedarray must contain at least one element: " + def.Name);
+            }
 
+            n.Remove(qname);
+            var ret = Tuple.Create(element_type, (int)element_count);
+            memo[qname] = ret;
+            return ret;
         }
 
         public static Type FindParentInterface(Type objtype)
