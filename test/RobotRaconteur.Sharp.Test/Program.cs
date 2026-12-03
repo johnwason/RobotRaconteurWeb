@@ -165,6 +165,7 @@ namespace RobotRaconteurTest
                         await RobotRaconteurSubTest.Manager.SubscriptionManagerEnableTest.TestEnableDisabledByType();
                         SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
                         SubscriptionManagerIsConnectedTest.TestIsConnectedUnknownName();
+                        await WireSubscriptionCloseWaitTest.TestCloseWakesWaitInValueValid();
 
                         RobotRaconteurSubTest.IdentifierFullMatchTest.TestIdentifierFullMatch();
 
@@ -600,6 +601,11 @@ namespace RobotRaconteurTest
                 case "nodesetupfailshutdown":
                     {
                         NodeSetupFailureShutdownTest.TestNodeShutDownWhenSetupFails();
+                        break;
+                    }
+                case "wiresubclosewait":
+                    {
+                        await WireSubscriptionCloseWaitTest.TestCloseWakesWaitInValueValid();
                         break;
                     }
                 case "subupdatefilter":

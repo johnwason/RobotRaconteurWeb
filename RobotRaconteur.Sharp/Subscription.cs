@@ -2549,8 +2549,14 @@ of pipes and wires can be managed automatically.
 
         public void Close()
         {
+            lock (this)
+            {
+                closed = true;
+            }
             this.cancel.Cancel();
             parent.WireSubscriptionClosed(this);
+            // Wake WaitInValueValid: no value will arrive any more
+            in_value_waiter.NotifyAll(null);
         }
 #pragma warning disable 1591
         public object GetInValueBase(out TimeSpec time, out object wire_connection)
@@ -2632,6 +2638,13 @@ of pipes and wires can be managed automatically.
             using (waiter)
             {
                 await waiter.Task.ConfigureAwait(false); ;
+                lock (this)
+                {
+                    if (closed && !in_value_valid)
+                    {
+                        return false;
+                    }
+                }
                 return (waiter.TaskCompleted);
             }
         }
