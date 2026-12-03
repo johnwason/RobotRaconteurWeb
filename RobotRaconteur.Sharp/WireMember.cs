@@ -34,7 +34,7 @@ namespace RobotRaconteurSharp
     using the `wire` keyword within object declarations. Wires provide "most recent" value streaming
     between clients and services. They work by creating "connection" pairs between the client and service.
     The wire streams the current value between the wire connection pairs using packets. Wires
-    are unreliable only the most recent value is of interest, and any older values
+    are unreliable; only the most recent value is of interest, and any older values
     will be dropped. Wire connections have an InValue and an OutValue. Users set the OutValue on the
     connection. The new OutValue is transmitted to the peer wire connection, and becomes the peer's
     InValue. The peer can then read the InValue. The client and service have their own InValue
@@ -53,10 +53,10 @@ namespace RobotRaconteurSharp
     <para>
     Wire clients may also optionally "peek" and "poke" the wire without forming a streaming
     connection. This is useful if the client needs to read the InValue or set the OutValue
-    instantaniously, but does not need continuous updating. PeekInValue()
+    instantaneously, but does not need continuous updating. PeekInValue()
     will retrieve the client's current InValue. PokeOutValue()
     will send a new client OutValue to the service.
-    PeekOutValue() or will retrieve the last client OutValue received by
+    PeekOutValue() will retrieve the last client OutValue received by
     the service.
     </para>
     <para>
@@ -450,7 +450,7 @@ namespace RobotRaconteurSharp
             </summary>
             <remarks>
             Wire connections may optionally desire to ignore incoming values. This is useful if the connection
-            is only being used to send out values, and received values may create a potential memory . If ignore is
+            is only being used to send out values, and received values may create a potential memory leak. If ignore is
             true, incoming values will be discarded.
             </remarks>
             */
@@ -567,7 +567,7 @@ namespace RobotRaconteurSharp
             </remarks>
             <param name="timeout">Timeout in milliseconds, or RR_TIMEOUT_INFINITE for no timeout</param>
             <param name="token">The cancellation token for the operation</param>
-            <returns>true if InValue is valid, otherwise false</returns>
+            <returns>true if OutValue is valid, otherwise false</returns>
             */
 
             [PublicApi]
@@ -655,7 +655,7 @@ namespace RobotRaconteurSharp
         Callback function invoked when a client attempts to connect a the wire. The callback
         will receive the incoming wire connection as a parameter. The service must maintain a
         reference to the wire connection, but the wire will retain ownership of the wire connection
-        until it is closed. Using  boost::weak_ptr to store the reference to the connection
+        until it is closed. Using a WeakReference to store the reference to the connection
         is recommended.
         </para>
         <para>
@@ -1325,7 +1325,7 @@ namespace RobotRaconteurSharp
     WireBroadcaster is used by services to send values to all
     connected client endpoints. It attaches to the wire on the service
     side, and manages the lifecycle of connections. WireBroadcaster
-    should only we used with wires that are declared*readonly*, since
+    should only be used with wires that are declared *readonly*, since
     it has no provisions for receiving incoming values from clients.
     </para>
     <para>
@@ -1662,7 +1662,7 @@ namespace RobotRaconteurSharp
         Construct a new WireUnicastReceiverBase
         </summary>
         <remarks>None</remarks>
-        <param name="wire">The wire to use for broadcasting. Must be a wire from a service object.
+        <param name="wire">The wire to receive values from. Must be a wire from a service object.
         Specifying a client wire will result in an exception.</param>
         */
 

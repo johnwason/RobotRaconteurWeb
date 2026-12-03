@@ -49,7 +49,7 @@ namespace RobotRaconteurSharp
     The ArrayMemory class is used to represent a single dimensional numeric
     primitive array. Multidimensional numeric primitive arrays should use
     MultiDimArrayMemory. Valid types for T are `double`, `float`, `sbyte`,
-    `byte`, `short`, `ushort`, `uint`, `uint`, `long`,
+    `byte`, `short`, `ushort`, `int`, `uint`, `long`,
     `ulong`, `bool`, `CDouble`, and `CSingle`.
     </para>
     <para>
@@ -1266,7 +1266,7 @@ namespace RobotRaconteurSharp
 
     /**
     <summary>
-    Multidimensional pod random access memory region
+    Single dimensional pod random access memory region
     </summary>
     <remarks>
     <para>
@@ -1279,17 +1279,17 @@ namespace RobotRaconteurSharp
     message size limit of the transport.
     </para>
     <para>
-    The PodMultiDimArrayMemory class is used to represent a multidimensional
-    pod array. Single dimensional pod arrays should use PodArrayMemory.
+    The PodArrayMemory class is used to represent a single dimensional pod
+    array. Multidimensional pod arrays should use PodMultiDimArrayMemory.
     Type T must be declared in a service definition using the `pod`
     keyword, and generated using RobotRaconteurGen.
     </para>
     <para>
-    PodMultiDimArrayMemory instances are attached to an MultiDimArray,
+    PodArrayMemory instances are attached to a pod array,
     either when constructed or later using Attach().
     </para>
     <para>
-    PodMultiDimArrayMemory instances returned by clients are special implementations
+    PodArrayMemory instances returned by clients are special implementations
     designed to proxy requests to the service. They cannot be attached
     to an arbitrary array.
     </para>
@@ -1308,10 +1308,10 @@ namespace RobotRaconteurSharp
         }
         /**
         <summary>
-        Construct a new PodMultiDimArrayMemory instance
+        Construct a new PodArrayMemory instance attached to an array
         </summary>
         <remarks>
-        New instance will not be attached to an array.
+        New instance will be constructed attached to an array.
         </remarks>
         */
 
@@ -1885,7 +1885,7 @@ namespace RobotRaconteurSharp
         }
         /**
         <summary>
-        Attach PodMultiDimArrayMemory instance to a PodMultiDimArray
+        Attach NamedMultiDimArrayMemory instance to a NamedMultiDimArray
         </summary>
         <remarks>None</remarks>
         <param name="memory">The array to attach</param>
