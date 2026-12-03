@@ -1104,7 +1104,19 @@ namespace RobotRaconteurSharp
 
                             int index = (m.FindElement("index").CastData<int[]>())[0];
                             if (index == -1)
-                                index = (ep.Count == 0) ? 1 : (ep.Keys.Max() + 1);
+                            {
+                                int max = (ep.Count == 0) ? 0 : ep.Keys.Max();
+                                if (max < int.MaxValue)
+                                {
+                                    index = max + 1;
+                                }
+                                else
+                                {
+                                    // max + 1 wrapped to int.MinValue: take the lowest free index instead
+                                    index = 1;
+                                    while (ep.ContainsKey(index)) index++;
+                                }
+                            }
 
                             if (ep.Keys.Contains(index)) throw new Exception("Pipe endpoint index in use");
 
