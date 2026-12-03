@@ -1340,6 +1340,13 @@ namespace RobotRaconteurSharp
         <summary>
         Send packet to all connected pipe endpoint clients
         </summary>
+        <remarks>
+        The returned task completes when the packet has been sent to every client that is sent it. With the
+        default unlimited MaximumBacklog, one client that stops reading holds the task until its connection
+        closes, so a loop that awaits SendPacket for every packet stalls for all clients. Set MaximumBacklog
+        (clients over the backlog are skipped), or do not await each SendPacket in a loop that serves all
+        clients.
+        </remarks>
         <param name="packet">The packet to send</param>
         <param name="cancel">The cancellation token for the operation</param>
         */
