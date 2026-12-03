@@ -367,7 +367,10 @@ namespace RobotRaconteurSharp
                     {
                         var e1 = m_DiscoveredNodes[n.NodeID.ToString()];
                         NodeDiscoveryInfo i = e1.info;
-                        i.NodeName = n.NodeName;
+                        if (!string.IsNullOrEmpty(n.NodeName))
+                        {
+                            i.NodeName = n.NodeName;
+                        }
                         foreach (var url in n.URLs)
                         {
                             if (!i.URLs.Any(x => x.URL == url.URL))

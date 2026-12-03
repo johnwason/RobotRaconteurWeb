@@ -132,6 +132,7 @@ namespace RobotRaconteurTest
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
                         RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
                         RobDefConstantStructTests.RunTestConstantStructChain();
+                        DiscoveryNodeNameTests.TestAnnounceWithoutNameKeepsNodeName();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         NodeSetupLocalPublicTest.RunTestLocalServerPublicFlag();
@@ -658,6 +659,12 @@ namespace RobotRaconteurTest
                 case "nodenamelog":
                     {
                         NodeNameLogTest.RunTestNodeNameLogged();
+                        break;
+                    }
+                // cSpell: ignore discnodename
+                case "discnodename":
+                    {
+                        DiscoveryNodeNameTests.TestAnnounceWithoutNameKeepsNodeName();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
