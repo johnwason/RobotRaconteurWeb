@@ -3846,7 +3846,7 @@ namespace RobotRaconteurSharp
                 }
                 else
                 {
-                    bool generator_found = false; ;
+                    bool generator_found = false;
                     if (f.ReturnType.ContainerType == DataTypes_ContainerTypes.generator)
                     {
                         if (f.ReturnType.Type == DataTypes.void_t)
@@ -4048,7 +4048,7 @@ namespace RobotRaconteurSharp
                 {
                     def2 = def;
                     if (!def.Objects.TryGetValue(e, out obj2))
-                        throw new ServiceDefinitionVerifyException("Object \"" + def.Name + "." + e + " not found to implement", obj.ParseInfo);
+                        throw new ServiceDefinitionVerifyException("Object \"" + def.Name + "." + e + "\" not found to implement", obj.ParseInfo);
                 }
                 else
                 {

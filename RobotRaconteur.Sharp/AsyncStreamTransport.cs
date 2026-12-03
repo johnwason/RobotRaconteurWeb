@@ -1168,7 +1168,7 @@ namespace RobotRaconteurSharp
 
         public virtual void CheckConnection(uint endpoint)
         {
-            if (endpoint != LocalEndpoint) throw new InvalidEndpointException("Incorrect Transportendpoint");
+            if (endpoint != LocalEndpoint) throw new InvalidEndpointException("Incorrect TransportEndpoint");
 
             if (!m_Connected) throw new ConnectionException("Transport not connected");
         }

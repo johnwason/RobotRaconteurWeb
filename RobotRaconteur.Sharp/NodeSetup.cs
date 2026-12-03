@@ -712,7 +712,7 @@ namespace RobotRaconteurSharp
             h.Add<bool>("require-tls", "require TLS for network communication", RobotRaconteurNodeSetupFlags.RequireTls);
 
             h.Add<string>("nodename", "node name to use for node", RobotRaconteurNodeSetupFlags.NodeNameOverride);
-            h.Add<string>("nodeid", "node id to use fore node", RobotRaconteurNodeSetupFlags.NodeIdOverride);
+            h.Add<string>("nodeid", "node id to use for node", RobotRaconteurNodeSetupFlags.NodeIdOverride);
             h.Add<int>("tcp-port", "port to listen on for TCP server", RobotRaconteurNodeSetupFlags.TcpPortOverride);
 
             h.Add<string>("log-level", "log level for node");
@@ -1591,7 +1591,7 @@ namespace RobotRaconteurSharp
     </para>
     <para>
     4. Start LocalTransport (default enabled)
-    1. Configure the node to use the specified NodeName, and load the NodeID from the filesystem based
+    1. Configure the node to use the specified NodeName, and load the NodeID from the filesystem
     based on the NodeName. NodeID will be automatically generated if not previously used.
     1. If "public" option is set, the transport will listen for all local users (default disabled)
     2. Start the LocalTransport server to listen for incoming connections with the specified NodeName and NodeID
@@ -1605,7 +1605,7 @@ namespace RobotRaconteurSharp
     or using the port sharer (default enabled using specified port)
     2. Disable Message Format Version 4 (default enabled) and/or String Table
     (default disabled) if specified in flags or command line
-    3. Start TcpTranport discovery announce and listening (default enabled)
+    3. Start TcpTransport discovery announce and listening (default enabled)
     4. Load TLS certificate and set if TLS is specified on command line (default disabled)
     5. Process WebSocket origin command line options
     </para>
@@ -1798,12 +1798,12 @@ namespace RobotRaconteurSharp
     </para>
     <para>
     4. Start LocalTransport (default enabled)
-    1. Configure the node to use the specified NodeName, and load the NodeID from the filesystem based
+    1. Configure the node to use the specified NodeName, and load the NodeID from the filesystem
     based on the NodeName. NodeID will be automatically generated if not previously used.
     1. If "public" option is set, the transport will listen for all local users (default disabled)
     2. Start the LocalTransport server to listen for incoming connections with the specified NodeName and NodeID
     3. Start LocalTransport discovery announce and listening (default enabled)
-    3. Disable Message Format Version 4 (default enabled) and/or String Table (default disabled) if
+    4. Disable Message Format Version 4 (default enabled) and/or String Table (default disabled) if
     specified on command line
     </para>
     <para>
@@ -1812,7 +1812,7 @@ namespace RobotRaconteurSharp
     or using the port sharer (default enabled using specified port)
     2. Disable Message Format Version 4 (default enabled) and/or String Table
     (default disabled) if specified in flags or command line
-    3. Start TcpTranport discovery announce and listening (default enabled)
+    3. Start TcpTransport discovery announce and listening (default enabled)
     4. Load TLS certificate and set if TLS is specified on command line (default enabled, required)
     5. Process WebSocket origin command line options
     </para>

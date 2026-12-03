@@ -578,7 +578,7 @@ namespace RobotRaconteurSharp
          *
          * <param name="identifierName">The identifier name</param>
          * <param name="uuidString">The identifier UUID as a string</param>
-         * @return ServiceSubscriptionFilterAttribute The created attribute
+         * <returns>The created attribute</returns>
          */
         [PublicApi]
         public static ServiceSubscriptionFilterAttribute CreateServiceSubscriptionFilterAttributeIdentifier(string identifierName, string uuidString)
@@ -2073,7 +2073,7 @@ for RobotRaconteurNode.SubscribeService()
 </para>
 <para>
 Clients using GetDefaultClient() should not store a reference to the client. It should instead
-call GetDefaultClient() right before using the client to make sure the most recently connection
+call GetDefaultClient() right before using the client to make sure the most recently connected client
 is being used. If possible, SubscribePipe() or SubscribeWire() should be used so the lifecycle
 of pipes and wires can be managed automatically.
 </para>

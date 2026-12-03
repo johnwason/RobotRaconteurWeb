@@ -292,7 +292,7 @@ namespace RobotRaconteurSharp
 
         /**
         <summary>
-        Construct a new LocalTransport for a non-default node. Must be registered with node using
+        Construct a new TcpTransport for a non-default node. Must be registered with node using
         node.RegisterTransport()
         </summary>
         <remarks>None</remarks>
@@ -854,7 +854,7 @@ namespace RobotRaconteurSharp
         /// </summary>
         /// <remarks>
         /// Use this function to embed RobotRaconteur.Sharp in an ASP.NET server.
-        /// Receive WebSockets as normal and pass to this function. To not
+        /// Receive WebSockets as normal and pass to this function. Do not
         /// use StartServer()
         /// </remarks>
         /// <param name="s">The WebSocket to accept</param>
@@ -865,7 +865,7 @@ namespace RobotRaconteurSharp
         {
             TcpServerTransport c = new TcpServerTransport(this);
             c.ReceiveTimeout = DefaultReceiveTimeout;
-            await c.ProccessWebSocket(s, url).ConfigureAwait(false);
+            await c.ProcessWebSocket(s, url).ConfigureAwait(false);
         }
 #pragma warning disable 1591
         public override bool CanConnectService(string url)
@@ -1385,7 +1385,7 @@ namespace RobotRaconteurSharp
             }
         }
         /**
-         * <summary>brief Add a WebSocket allowed origin</summary>
+         * <summary>Add a WebSocket allowed origin</summary>
          *
          * <remarks>
          * WebSockets are vulnerable to an attack method called "cross-site scripting" (XSS). In
@@ -1420,7 +1420,7 @@ namespace RobotRaconteurSharp
          * </para>
          * </remarks>
          *
-         * <param name="origin">he origin to add</param>
+         * <param name="origin">The origin to add</param>
          */
         [PublicApi]
         public void AddWebSocketAllowedOrigin(string origin)
@@ -2105,7 +2105,7 @@ namespace RobotRaconteurSharp
 
         TaskCompletionSource<int> on_close_task = new TaskCompletionSource<int>();
 
-        public async Task ProccessWebSocket(WebSocket s, string connecturl, CancellationToken cancel = default(CancellationToken))
+        public async Task ProcessWebSocket(WebSocket s, string connecturl, CancellationToken cancel = default(CancellationToken))
         {
 
 

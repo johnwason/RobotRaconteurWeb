@@ -59,7 +59,7 @@ namespace RobotRaconteurSharp
     </para>
     <para>
     UNIX domain sockets were added to Windows 10 with the 1803 update. Robot Raconteur
-    switch to UNIX domain sockets for the LocalTransport on Windows in version 0.9.2.
+    switched to UNIX domain sockets for the LocalTransport on Windows in version 0.9.2.
     Previous versions used Named Pipes, but these were inferior to UNIX sockets. The
     LocalTransport will not function on versions of Windows prior to Windows 10 1803 update
     due to the lack of support for UNIX sockets. A warning will be issued to the log if
@@ -68,11 +68,11 @@ namespace RobotRaconteurSharp
     </para>
     <para>
     The LocalTransport stores inode and node information files in the filesystem at various
-    operator system dependent locations. See the Robot Raconteur Standards documents
+    operating system dependent locations. See the Robot Raconteur Standards documents
     for details on where these files are stored.
     </para>
     <para>
-    Discovery is implemented using file watchers. The file watchens must be activated
+    Discovery is implemented using file watchers. The file watchers must be activated
     using the node setup flags, or by calling EnableNodeDiscoveryListening().
     After being initialized the file watchers operate automatically.
     </para>
@@ -688,11 +688,11 @@ namespace RobotRaconteurSharp
         }
 
         /// <summary>
-        /// Returns true if url has scheme "local"
+        /// Returns true if url has scheme "rr+local"
         /// </summary>
         /// <remarks>None</remarks>
         /// <param name="url">The url to check</param>
-        /// <returns>True if url has scheme "local"</returns>
+        /// <returns>True if url has scheme "rr+local"</returns>
         [PublicApi]
         public override bool CanConnectService(string url)
         {

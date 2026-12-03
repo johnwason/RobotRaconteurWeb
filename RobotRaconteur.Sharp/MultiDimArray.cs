@@ -284,7 +284,7 @@ namespace RobotRaconteurSharp
     dimensions, and an array of the flattened elements.
     Arrays are stored in column major, or "Fortran" order.
 
-    Stored type must be a od type that has been generated as part
+    Stored type must be a pod type that has been generated as part
     of the thunk source.
     </remarks>
     */
