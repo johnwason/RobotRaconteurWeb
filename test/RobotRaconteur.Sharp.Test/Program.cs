@@ -139,6 +139,7 @@ namespace RobotRaconteurTest
                         await ConnectClientOnceTest.RunTestConnectClientOnce();
                         TcpPortZeroTest.TestPortZeroSamePort();
                         await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
+                        await Http404ResponseTest.TestHttp404HasBlankLine();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -582,6 +583,11 @@ namespace RobotRaconteurTest
                 case "nodedirtruncate":
                     {
                         NodeDirectoriesTruncateTests.RunTestStaleFilesTruncated();
+                        break;
+                    }
+                case "http404":
+                    {
+                        await Http404ResponseTest.TestHttp404HasBlankLine();
                         break;
                     }
                 case "subupdatefilter":

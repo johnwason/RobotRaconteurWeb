@@ -824,7 +824,8 @@ namespace RobotRaconteurSharp
                 //Ug, we have an invalid request. Assume it is HTTP and send a generic 404 error response.
 
                 var stream2 = tcpc.GetStream();
-                string response2 = "HTTP/1.1 404 File Not Found\r\n";
+                // The blank line ends the response header
+                string response2 = "HTTP/1.1 404 File Not Found\r\n\r\n";
 
                 var bresponse2 = UTF8Encoding.UTF8.GetBytes(response2);
                 await stream2.WriteAsync(bresponse2, 0, bresponse2.Length).ConfigureAwait(false);
