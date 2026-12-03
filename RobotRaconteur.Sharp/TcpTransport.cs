@@ -1690,7 +1690,17 @@ namespace RobotRaconteurSharp
                     AutoResetEvent ev = new AutoResetEvent(false);
                     TcpClient socket1 = new TcpClient(addr.AddressFamily);
 
-                    await socket1.ConnectAsync(addr, u.port).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                    try
+                    {
+                        await socket1.ConnectAsync(addr, u.port).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        // The timeout only stops waiting: close the socket, or the pending connect keeps it (and a late
+                        // connection) open
+                        socket1.Close();
+                        throw;
+                    }
 
                     socket = socket1;
 
@@ -1813,7 +1823,17 @@ namespace RobotRaconteurSharp
                 AutoResetEvent ev = new AutoResetEvent(false);
                 TcpClient socket1 = new TcpClient();
 
-                await socket1.ConnectAsync(u.host, u.port).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                try
+                {
+                    await socket1.ConnectAsync(u.host, u.port).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                }
+                catch
+                {
+                    // The timeout only stops waiting: close the socket, or the pending connect keeps it (and a late
+                    // connection) open
+                    socket1.Close();
+                    throw;
+                }
 
                 socket = socket1;
 
