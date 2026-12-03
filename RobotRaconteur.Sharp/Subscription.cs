@@ -1473,6 +1473,9 @@ namespace RobotRaconteurSharp
 
             }
 
+            // Wake GetDefaultClientWait: no client will connect any more
+            connect_waiter.NotifyAll(null);
+
             parent.SubscriptionClosed(this);
         }
 #pragma warning disable 1591
@@ -2089,7 +2092,16 @@ of pipes and wires can be managed automatically.
                 {
                     return o;
                 }
-                await waiter.Task.ConfigureAwait(false);
+                bool is_active;
+                lock (this)
+                {
+                    is_active = active;
+                }
+                // A closed subscription gets no more clients: throws like GetDefaultClient instead of waiting
+                if (is_active)
+                {
+                    await waiter.Task.ConfigureAwait(false);
+                }
                 return GetDefaultClient<T>();
             }
         }
@@ -2115,7 +2127,15 @@ of pipes and wires can be managed automatically.
                 {
                     return Tuple.Create(true, o);
                 }
-                await waiter.Task.ConfigureAwait(false);
+                bool is_active;
+                lock (this)
+                {
+                    is_active = active;
+                }
+                if (is_active)
+                {
+                    await waiter.Task.ConfigureAwait(false);
+                }
                 T client;
                 bool res = TryGetDefaultClient<T>(out client);
                 return Tuple.Create(res, client);
