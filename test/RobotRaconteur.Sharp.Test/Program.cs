@@ -186,6 +186,7 @@ namespace RobotRaconteurTest
                         PipeBroadcasterAckTest.TestBogusAcksIgnored();
                         DownsamplerMaxTest.TestDownsampleMaxValue();
                         await GeneratorOwnerTest.TestGeneratorOwnerCheckedFirst();
+                        await FindObjRefCachedTypeTest.TestCachedStubTypeChecked();
 
                         NodeDirectoriesLockTests.RunTestNodeNameLockInUse();
                         NodeDirectoriesPrefixTests.RunTestSystemPrefix();
@@ -520,6 +521,11 @@ namespace RobotRaconteurTest
                 case "generatorowner":
                     {
                         await GeneratorOwnerTest.TestGeneratorOwnerCheckedFirst();
+                        break;
+                    }
+                case "findobjreftype":
+                    {
+                        await FindObjRefCachedTypeTest.TestCachedStubTypeChecked();
                         break;
                     }
                 case "subupdatefilter":
