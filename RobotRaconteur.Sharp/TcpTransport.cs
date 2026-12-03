@@ -449,7 +449,7 @@ namespace RobotRaconteurSharp
                 }
                 catch (Exception ee)
                 {
-                    RRLogFuncs.LogWarning(ee.ToString());
+                    RRLogFuncs.LogWarning(ee.ToString(), node, RobotRaconteur_LogComponent.Transport);
                 }
 
             }
@@ -3135,7 +3135,7 @@ namespace RobotRaconteurSharp
         {
             try
             {
-                RRLogFuncs.LogDebug("TcpTransport port sharer client started");
+                RRLogFuncs.LogDebug("TcpTransport port sharer client started", parent.node, RobotRaconteur_LogComponent.Transport);
 
                 NodeDirectories nodeDirs = null;
                 bool nodeDirsInit = false;
@@ -3181,7 +3181,7 @@ namespace RobotRaconteurSharp
                                 continue;
                             }
 
-                            RRLogFuncs.LogDebug($"TcpTransport port sharer connecting named pipe to: \"{fname}\"");
+                            RRLogFuncs.LogDebug($"TcpTransport port sharer connecting named pipe to: \"{fname}\"", parent.node, RobotRaconteur_LogComponent.Transport);
                             string fname2 = fname.Split("\\").Last();
 
                             var pipeClient = new NamedPipeClientStream(".", fname2, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
@@ -3201,7 +3201,7 @@ namespace RobotRaconteurSharp
                         else
                         {
                             string fname = "/var/run/robotraconteur/transport/tcp/portsharer/portsharer.sock";
-                            RRLogFuncs.LogDebug($"TcpTransport port sharer connecting named pipe to: \"{fname}\"");
+                            RRLogFuncs.LogDebug($"TcpTransport port sharer connecting named pipe to: \"{fname}\"", parent.node, RobotRaconteur_LogComponent.Transport);
 
                             socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
                             lock (thisLock)
@@ -3227,7 +3227,7 @@ namespace RobotRaconteurSharp
                         using (socket)
                         {
 
-                            RRLogFuncs.LogInfo("TcpTransport port sharer successfully connected");
+                            RRLogFuncs.LogInfo("TcpTransport port sharer successfully connected", parent.node, RobotRaconteur_LogComponent.Transport);
 
                             var outDataBytes = Encoding.UTF8.GetBytes(outData);
                             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
@@ -3337,7 +3337,7 @@ namespace RobotRaconteurSharp
                     }
                     catch (Exception exp)
                     {
-                        RRLogFuncs.LogWarning($"TcpTransport port sharer connect failed: {exp.Message}");
+                        RRLogFuncs.LogWarning($"TcpTransport port sharer connect failed: {exp.Message}", parent.node, RobotRaconteur_LogComponent.Transport);
                         // The socket is not disposed by the using block when the connect itself failed
                         try
                         {
@@ -3348,7 +3348,7 @@ namespace RobotRaconteurSharp
 
                     lock (thisLock)
                     {
-                        RRLogFuncs.LogInfo("TcpTransport port sharer disconnected");
+                        RRLogFuncs.LogInfo("TcpTransport port sharer disconnected", parent.node, RobotRaconteur_LogComponent.Transport);
                         unixSocket = null;
                         sharerConnected = false;
                         localSocket?.Dispose();
@@ -3371,7 +3371,7 @@ namespace RobotRaconteurSharp
 
         public void IncomingSocket(Socket socket)
         {
-            RRLogFuncs.LogInfo($"TcpTransport port sharer accepted socket");
+            RRLogFuncs.LogInfo($"TcpTransport port sharer accepted socket", parent.node, RobotRaconteur_LogComponent.Transport);
 
             var parent1 = parent;
             try
@@ -3385,7 +3385,7 @@ namespace RobotRaconteurSharp
             }
             catch (Exception exp)
             {
-                RRLogFuncs.LogWarning(string.Format("Failed to accept incoming socket {0}", exp.Message));
+                RRLogFuncs.LogWarning(string.Format("Failed to accept incoming socket {0}", exp.Message), parent.node, RobotRaconteur_LogComponent.Transport);
             }
         }
 
@@ -3405,7 +3405,7 @@ namespace RobotRaconteurSharp
                 string p1 = Path.Combine(nodeDirs.system_run_dir, "transport", "tcp", "portsharer", "portsharer.info");
                 p1 = Path.GetFullPath(p1);
 
-                RRLogFuncs.LogDebug($"Looking for portsharer.info in {p1}");
+                RRLogFuncs.LogDebug($"Looking for portsharer.info in {p1}", parent.node, RobotRaconteur_LogComponent.Transport);
 
                 bool infoFileFound = NodeDirectoriesUtil.ReadInfoFile(p1, out var info);
                 if (infoFileFound)
@@ -3422,7 +3422,7 @@ namespace RobotRaconteurSharp
                 string p1 = Path.Combine(LocalTransportUtil.GetTransportPrivateSocketPath(nodeDirs), "..", "tcp", "portsharer", "portsharer.info");
                 p1 = Path.GetFullPath(p1);
 
-                RRLogFuncs.LogTrace($"Looking for portsharer.info in {p1}");
+                RRLogFuncs.LogTrace($"Looking for portsharer.info in {p1}", parent.node, RobotRaconteur_LogComponent.Transport);
 
                 if (NodeDirectoriesUtil.ReadInfoFile(p1, out var info))
                 {

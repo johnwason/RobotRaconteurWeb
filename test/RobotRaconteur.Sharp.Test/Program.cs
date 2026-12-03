@@ -124,6 +124,7 @@ namespace RobotRaconteurTest
                         RobDefTypeWalkTests.RunTestTypeWalks();
                         RobDefCommaListTests.RunTestMemberCommaLists();
                         RobDefUniqueNamesTests.RunTestUniqueNames();
+                        NodeSetupLogRecordTest.RunTestNodeSetupLogsToNode();
                         RandomStringTests.RunTestRandomStringUsesWholeAlphabet();
                         NodeIDParseTests.RunTestNodeIDParseWholeString();
                         RobDefModifierWarningsTests.RunTestModifierWarnings();
@@ -644,6 +645,12 @@ namespace RobotRaconteurTest
                 case "nodesetuplocalpublic":
                     {
                         NodeSetupLocalPublicTest.RunTestLocalServerPublicFlag();
+                        break;
+                    }
+                // cSpell: ignore nodesetuplogrecord
+                case "nodesetuplogrecord":
+                    {
+                        NodeSetupLogRecordTest.RunTestNodeSetupLogsToNode();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout

@@ -847,7 +847,7 @@ namespace RobotRaconteurSharp
                 }
                 catch (Exception e)
                 {
-                    LogDebug("Shutdown after failed node setup failed: " + e.Message);
+                    LogDebug("Shutdown after failed node setup failed: " + e.Message, node, RobotRaconteur_LogComponent.NodeSetup);
                 }
                 throw;
             }
@@ -899,7 +899,7 @@ namespace RobotRaconteurSharp
             ushort tcpPort = (ushort)tcpPortOption;
 
             //LogInfo($"Setting up RobotRaconteurNode version {node.GetRobotRaconteurVersion()} with NodeName: \"{nodeName}\" TCP port: {tcpPort}");
-            LogInfo($"Setting up RobotRaconteurNode with NodeName: \"{nodeName}\" TCP port: {tcpPort}");
+            LogInfo($"Setting up RobotRaconteurNode with NodeName: \"{nodeName}\" TCP port: {tcpPort}", node, RobotRaconteur_LogComponent.NodeSetup);
 
             if (serviceTypes != null)
             {
@@ -975,7 +975,7 @@ namespace RobotRaconteurSharp
                     }
                     else
                     {
-                        LogError("Could not start Local transport server, neither NodeName or NodeID specified");
+                        LogError("Could not start Local transport server, neither NodeName or NodeID specified", node, RobotRaconteur_LogComponent.NodeSetup);
                     }
                 }
                 else if (config.GetOptionOrDefaultAsBool("local-start-client") && !string.IsNullOrEmpty(nodeName))
@@ -1007,7 +1007,7 @@ namespace RobotRaconteurSharp
                 {
                     if (node.NodeID.ToString() != nodeId)
                     {
-                        LogError($"User requested NodeID {nodeId} but node was assigned {node.NodeID.ToString()}");
+                        LogError($"User requested NodeID {nodeId} but node was assigned {node.NodeID.ToString()}", node, RobotRaconteur_LogComponent.NodeSetup);
                     }
                 }
             }
@@ -1022,7 +1022,7 @@ namespace RobotRaconteurSharp
                 {
                     if (node.NodeName != nodeName)
                     {
-                        LogError($"User requested NodeName {nodeName} but node was assigned {node.NodeName}");
+                        LogError($"User requested NodeName {nodeName} but node was assigned {node.NodeName}", node, RobotRaconteur_LogComponent.NodeSetup);
                     }
                 }
             }
@@ -1072,7 +1072,7 @@ namespace RobotRaconteurSharp
                         }
                         catch (Exception exp)
                         {
-                            LogError($"Adding tcp-ws-add-origin failed {wsOrigin}: {exp.Message}");
+                            LogError($"Adding tcp-ws-add-origin failed {wsOrigin}: {exp.Message}", node, RobotRaconteur_LogComponent.NodeSetup);
                         }
                     }
                 }
@@ -1090,7 +1090,7 @@ namespace RobotRaconteurSharp
                         }
                         catch (Exception exp)
                         {
-                            LogError($"Removing tcp-ws-remove-origin failed {wsOrigin}: {exp.Message}");
+                            LogError($"Removing tcp-ws-remove-origin failed {wsOrigin}: {exp.Message}", node, RobotRaconteur_LogComponent.NodeSetup);
                         }
                     }
                 }
@@ -1195,7 +1195,7 @@ namespace RobotRaconteurSharp
             }*/
             this.config = config;
 
-            LogTrace("Node setup complete");
+            LogTrace("Node setup complete", node, RobotRaconteur_LogComponent.NodeSetup);
         }
 #pragma warning restore 1591
 

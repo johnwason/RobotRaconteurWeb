@@ -321,7 +321,7 @@ namespace RobotRaconteurSharp
 
             lock (this)
             {
-                var p = NodeDirectoriesUtil.GetUuidForNameAndLock(node_dirs, name, new string[] { "nodeids" });
+                var p = NodeDirectoriesUtil.GetUuidForNameAndLock(node_dirs, name, new string[] { "nodeids" }, node);
 
                 try
                 {
@@ -435,7 +435,7 @@ namespace RobotRaconteurSharp
                     throw new NodeNameAlreadyInUse();
                 }
 
-                nodeid1 = NodeDirectoriesUtil.GetUuidForNameAndLock(node_dirs, name, new string[] { "nodeids" });
+                nodeid1 = NodeDirectoriesUtil.GetUuidForNameAndLock(node_dirs, name, new string[] { "nodeids" }, node);
 
                 NodeID nodeid = nodeid1.uuid;
 
