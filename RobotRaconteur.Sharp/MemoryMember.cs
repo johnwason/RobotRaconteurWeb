@@ -836,7 +836,7 @@ namespace RobotRaconteurSharp
 
         public override Task<ulong> GetLength(CancellationToken cancel = default(CancellationToken))
         {
-            return impl.GetLength();
+            return impl.GetLength(cancel);
         }
 
         private Task<uint> GetMaxTransferSize(CancellationToken cancel)
@@ -1368,7 +1368,7 @@ namespace RobotRaconteurSharp
 
         public override Task<ulong> GetLength(CancellationToken cancel = default(CancellationToken))
         {
-            return impl.GetLength();
+            return impl.GetLength(cancel);
         }
 
         private Task<uint> GetMaxTransferSize(CancellationToken cancel)
@@ -1800,7 +1800,7 @@ namespace RobotRaconteurSharp
 
         public override Task<ulong> GetLength(CancellationToken cancel = default(CancellationToken))
         {
-            return impl.GetLength();
+            return impl.GetLength(cancel);
         }
 
         private Task<uint> GetMaxTransferSize(CancellationToken cancel)

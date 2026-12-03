@@ -132,6 +132,7 @@ namespace RobotRaconteurTest
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
                         RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
                         RobDefConstantStructTests.RunTestConstantStructChain();
+                        await MemoryGetLengthCancelTests.RunTestGetLengthCancel();
                         await SecurityPolicyNullPoliciesTests.RunTestNullPolicies();
                         DiscoveryNodeNameTests.TestAnnounceWithoutNameKeepsNodeName();
                         await ServiceTests.RunIntraLoopback();
@@ -672,6 +673,12 @@ namespace RobotRaconteurTest
                 case "secpolicynull":
                     {
                         await SecurityPolicyNullPoliciesTests.RunTestNullPolicies();
+                        break;
+                    }
+                // cSpell: ignore memlencancel
+                case "memlencancel":
+                    {
+                        await MemoryGetLengthCancelTests.RunTestGetLengthCancel();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
