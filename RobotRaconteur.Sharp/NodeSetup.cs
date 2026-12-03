@@ -831,6 +831,28 @@ namespace RobotRaconteurSharp
         [PublicApi]
         public CommandLineConfigParser Config => config;
 #pragma warning disable 1591
+        // A constructor that throws leaves no instance to Dispose, so shut down what DoSetup started (transports,
+        // discovery) before rethrowing; the node used to keep running
+        void DoSetupOrShutdown(RobotRaconteurNode node, ServiceFactory[] serviceTypes, bool scan_assembly_types, CommandLineConfigParser config)
+        {
+            try
+            {
+                DoSetup(node, serviceTypes, scan_assembly_types, config);
+            }
+            catch
+            {
+                try
+                {
+                    node.Shutdown();
+                }
+                catch (Exception e)
+                {
+                    LogDebug("Shutdown after failed node setup failed: " + e.Message);
+                }
+                throw;
+            }
+        }
+
         public void DoSetup(RobotRaconteurNode node, ServiceFactory[] serviceTypes, bool scan_assembly_types, CommandLineConfigParser config)
         {
             this.node = node;
@@ -1200,7 +1222,7 @@ namespace RobotRaconteurSharp
         {
             var c = new CommandLineConfigParser(0);
             c.SetDefaults(nodename, tcp_port, flags);
-            DoSetup(node, service_types, scan_assembly_types, c);
+            DoSetupOrShutdown(node, service_types, scan_assembly_types, c);
         }
         /**
         <summary>
@@ -1235,7 +1257,7 @@ namespace RobotRaconteurSharp
                 LogError(string.Format("Commandline parsing error {0}", ex), node, RobotRaconteur_LogComponent.NodeSetup);
                 throw;
             }
-            DoSetup(node, service_types, scan_assembly_types, c);
+            DoSetupOrShutdown(node, service_types, scan_assembly_types, c);
         }
         /**
         <summary>
@@ -1250,7 +1272,7 @@ namespace RobotRaconteurSharp
         [PublicApi]
         public RobotRaconteurNodeSetup(RobotRaconteurNode node, ServiceFactory[] service_types, bool scan_assembly_types, CommandLineConfigParser config)
         {
-            DoSetup(node, service_types, scan_assembly_types, config);
+            DoSetupOrShutdown(node, service_types, scan_assembly_types, config);
         }
         /**
         <summary>

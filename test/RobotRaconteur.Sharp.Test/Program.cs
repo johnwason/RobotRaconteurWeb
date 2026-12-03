@@ -188,6 +188,7 @@ namespace RobotRaconteurTest
 
                         CommandLineConfigParserTests.RunTestCommandLineOptions();
                         NodeSetupTcpPortRangeTest.TestTcpPortOutOfRange();
+                        NodeSetupFailureShutdownTest.TestNodeShutDownWhenSetupFails();
                         await TransportListenerLeakTest.TestTransportListenerRemoved();
 
                         NodeDirectoriesNodeIdStoreTests.RunTestOversizedNameFileReplaced();
@@ -594,6 +595,11 @@ namespace RobotRaconteurTest
                 case "passwordshortline":
                     {
                         PasswordFileShortLineTests.RunTestPasswordFileShortLine();
+                        break;
+                    }
+                case "nodesetupfailshutdown":
+                    {
+                        NodeSetupFailureShutdownTest.TestNodeShutDownWhenSetupFails();
                         break;
                     }
                 case "subupdatefilter":
