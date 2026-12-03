@@ -184,6 +184,7 @@ namespace RobotRaconteurTest
                         NodeDirectoriesNameFdTests.RunTestNameFileClosedAfterStart();
                         await GeneratorCleanupTest.TestGeneratorCleanup();
                         PipeBroadcasterAckTest.TestBogusAcksIgnored();
+                        DownsamplerMaxTest.TestDownsampleMaxValue();
 
                         NodeDirectoriesLockTests.RunTestNodeNameLockInUse();
                         NodeDirectoriesPrefixTests.RunTestSystemPrefix();
@@ -508,6 +509,11 @@ namespace RobotRaconteurTest
                 case "connectclientonce":
                     {
                         await ConnectClientOnceTest.RunTestConnectClientOnce();
+                        break;
+                    }
+                case "downsamplermax":
+                    {
+                        DownsamplerMaxTest.TestDownsampleMaxValue();
                         break;
                     }
                 case "subupdatefilter":

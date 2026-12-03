@@ -189,10 +189,11 @@ namespace RobotRaconteurSharp
         {
             lock (this)
             {
-                var downsample = default_downsample + 1;
+                // ulong: uint.MaxValue + 1 wrapped to 0, and step_count % 0 threw DivideByZeroException
+                ulong downsample = (ulong)default_downsample + 1;
                 if (client_downsamples.TryGetValue(ep, out uint e))
                 {
-                    downsample = e + 1;
+                    downsample = (ulong)e + 1;
                 }
 
                 var step_count = this.step_count;
@@ -205,10 +206,11 @@ namespace RobotRaconteurSharp
         {
             lock (this)
             {
-                var downsample = default_downsample + 1;
+                // ulong: uint.MaxValue + 1 wrapped to 0, and step_count % 0 threw DivideByZeroException
+                ulong downsample = (ulong)default_downsample + 1;
                 if (client_downsamples.TryGetValue(ep, out uint e))
                 {
-                    downsample = e + 1;
+                    downsample = (ulong)e + 1;
                 }
 
                 var step_count = this.step_count;
