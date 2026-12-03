@@ -4008,7 +4008,7 @@ namespace RobotRaconteurSharp
                 return m2.Name;
             }
 
-            throw new ServiceDefinitionVerifyException("Invalid member \"" + m.Name + "\"", m2.ParseInfo);
+            throw new ServiceDefinitionVerifyException("Invalid member \"" + m.Name + "\"", m.ParseInfo);
         }
 
         //cSpell: ignore rrimplements
