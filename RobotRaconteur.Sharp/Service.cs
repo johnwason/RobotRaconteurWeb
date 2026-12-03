@@ -277,21 +277,18 @@ namespace RobotRaconteurSharp
             GeneratorServerBase gen;
             lock (generators)
             {
-                if (!generators.TryGetValue(index, out gen))
+                // Check the owner before touching the generator: another client of the object must not refresh it or
+                // schedule it for destruction
+                if (!generators.TryGetValue(index, out gen) || gen.Endpoint != ep.LocalEndpoint)
                 {
                     throw new InvalidOperationException("Invalid generator");
                 }
-                gen.last_access_time = DateTime.UtcNow;
+                gen.last_access_time = GeneratorServerBase.MonotonicUtcNow;
                 if (m.Error != MessageErrorType.None)
                 {
                     // Closed or aborted: destroy in 30 seconds (CleanupGenerators), as Core does
                     gen.last_access_time -= (GeneratorIdleTimeout - TimeSpan.FromSeconds(30));
                 }
-            }
-
-            if (gen.Endpoint != ep.LocalEndpoint)
-            {
-                throw new InvalidOperationException("Invalid generator");
             }
             try
             {
@@ -315,7 +312,7 @@ namespace RobotRaconteurSharp
 
         internal void CleanupGenerators()
         {
-            DateTime destroy_time = DateTime.UtcNow - GeneratorIdleTimeout;
+            DateTime destroy_time = GeneratorServerBase.MonotonicUtcNow - GeneratorIdleTimeout;
             lock (generators)
             {
                 foreach (var k in generators.Where(x => x.Value.last_access_time < destroy_time).Select(x => x.Key).ToArray())

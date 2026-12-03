@@ -185,6 +185,7 @@ namespace RobotRaconteurTest
                         await GeneratorCleanupTest.TestGeneratorCleanup();
                         PipeBroadcasterAckTest.TestBogusAcksIgnored();
                         DownsamplerMaxTest.TestDownsampleMaxValue();
+                        await GeneratorOwnerTest.TestGeneratorOwnerCheckedFirst();
 
                         NodeDirectoriesLockTests.RunTestNodeNameLockInUse();
                         NodeDirectoriesPrefixTests.RunTestSystemPrefix();
@@ -514,6 +515,11 @@ namespace RobotRaconteurTest
                 case "downsamplermax":
                     {
                         DownsamplerMaxTest.TestDownsampleMaxValue();
+                        break;
+                    }
+                case "generatorowner":
+                    {
+                        await GeneratorOwnerTest.TestGeneratorOwnerCheckedFirst();
                         break;
                     }
                 case "subupdatefilter":
