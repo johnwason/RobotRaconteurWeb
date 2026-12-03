@@ -137,6 +137,7 @@ namespace RobotRaconteurTest
                         await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
                         await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
                         await ConnectClientOnceTest.RunTestConnectClientOnce();
+                        TcpPortZeroTest.TestPortZeroSamePort();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -563,6 +564,11 @@ namespace RobotRaconteurTest
                 case "submanagerisconnected":
                     {
                         SubscriptionManagerIsConnectedTest.TestIsConnectedUnknownName();
+                        break;
+                    }
+                case "tcpportzero":
+                    {
+                        TcpPortZeroTest.TestPortZeroSamePort();
                         break;
                     }
                 case "subupdatefilter":

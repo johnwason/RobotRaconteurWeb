@@ -414,8 +414,12 @@ namespace RobotRaconteurSharp
 
             int count = 0;
 
-            foreach (IPEndPoint e in listener_endpoints)
+            // Port 0: the first listener picks the port, and the second family listens on the same port (each got its own
+            // ephemeral port before)
+            int bound_port = m_Port;
+            foreach (IPEndPoint e0 in listener_endpoints)
             {
+                IPEndPoint e = (bound_port != 0 && e0.Port == 0) ? new IPEndPoint(e0.Address, bound_port) : e0;
                 try
                 {
                     TcpListener listen = new TcpListener(e);
@@ -435,6 +439,10 @@ namespace RobotRaconteurSharp
                     }
                     listen.Start();
                     listeners.Add(listen);
+                    if (bound_port == 0)
+                    {
+                        bound_port = ((IPEndPoint)listen.LocalEndpoint).Port;
+                    }
 
                     listen.BeginAcceptTcpClient(ClientConnected, listen);
                     count++;
