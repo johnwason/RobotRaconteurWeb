@@ -1703,6 +1703,7 @@ namespace RobotRaconteurSharp
             if (basestream is SslStream)
             {
                 // A second STARTTLS would wrap a new SslStream around the existing one
+                mmret.Error = MessageErrorType.ProtocolError;
                 mmret.AddElement("errorname", "RobotRaconteur.ProtocolError");
                 mmret.AddElement("errorstring", "TLS already active");
                 await SendMessage(mret, default(CancellationToken)).ConfigureAwait(false);
