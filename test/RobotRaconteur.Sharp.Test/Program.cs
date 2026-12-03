@@ -138,6 +138,7 @@ namespace RobotRaconteurTest
                         await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
                         await ConnectClientOnceTest.RunTestConnectClientOnce();
                         TcpPortZeroTest.TestPortZeroSamePort();
+                        await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -569,6 +570,12 @@ namespace RobotRaconteurTest
                 case "tcpportzero":
                     {
                         TcpPortZeroTest.TestPortZeroSamePort();
+                        break;
+                    }
+                // cSpell: ignore wsconnecttimeout
+                case "wsconnecttimeout":
+                    {
+                        await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
                         break;
                     }
                 case "subupdatefilter":
