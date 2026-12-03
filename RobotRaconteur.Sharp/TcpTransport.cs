@@ -3110,7 +3110,7 @@ namespace RobotRaconteurSharp
 
         internal void Start()
         {
-            lock (this)
+            lock (thisLock)
             {
                 if (open)
                 {
