@@ -2645,7 +2645,7 @@ namespace RobotRaconteurSharp
                 List<IPEndPoint> eps = parent.ResolvedListenerEndpoints.ToList();
 
                 //Return if there is nothing to send
-                if (eps.Count >= 0)
+                if (eps.Count > 0)
                 {
                     await BroadcastPacket(delegate (string scheme, BroadcastAddressInfo binfo)
                     {
