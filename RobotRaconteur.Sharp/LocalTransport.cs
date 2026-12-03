@@ -282,11 +282,15 @@ namespace RobotRaconteurSharp
         /// <inheritdoc/>
         public override Task CloseTransportConnection(Endpoint e, CancellationToken cancel)
         {
+            AsyncStreamTransport c = null;
             lock (this)
             {
                 if (TransportConnections.ContainsKey(e.LocalEndpoint))
-                    TransportConnections[e.LocalEndpoint].Close();
+                    c = TransportConnections[e.LocalEndpoint];
             }
+            // Close outside the transport lock, as TcpTransport: the connection takes its own lock and then the
+            // transport lock (RemoveTransportConnection), the opposite order
+            c?.Close();
             return Task.FromResult(0);
         }
 
