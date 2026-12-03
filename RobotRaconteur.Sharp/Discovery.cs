@@ -998,7 +998,7 @@ namespace RobotRaconteurSharp
             }
 
             if (string.IsNullOrEmpty(storage.info.ServiceStateNonce) && string.IsNullOrEmpty(storage.last_update_nonce)
-                && storage.last_update_time != null)
+                && storage.last_update_time != default(DateTime))
             {
                 backoff += 15000;
             }
