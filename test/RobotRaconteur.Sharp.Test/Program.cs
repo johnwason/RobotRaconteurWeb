@@ -174,6 +174,7 @@ namespace RobotRaconteurTest
 
                         PasswordFileNullCredentialTests.RunTestNullCredentials();
                         PasswordFileParseTests.RunTestPasswordFileWhitespace();
+                        PasswordFileShortLineTests.RunTestPasswordFileShortLine();
                         MessageSerializationTest.TestVarValueNestedContainers();
 
                         TimeSpecCompareTests.RunTestTimeSpecCompare();
@@ -588,6 +589,11 @@ namespace RobotRaconteurTest
                 case "http404":
                     {
                         await Http404ResponseTest.TestHttp404HasBlankLine();
+                        break;
+                    }
+                case "passwordshortline":
+                    {
+                        PasswordFileShortLineTests.RunTestPasswordFileShortLine();
                         break;
                     }
                 case "subupdatefilter":
