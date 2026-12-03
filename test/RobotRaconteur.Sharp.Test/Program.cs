@@ -197,6 +197,7 @@ namespace RobotRaconteurTest
                         await FindObjRefCachedTypeTest.TestCachedStubTypeChecked();
 
                         NodeDirectoriesLockTests.RunTestNodeNameLockInUse();
+                        NodeDirectoriesTruncateTests.RunTestStaleFilesTruncated();
                         NodeDirectoriesPrefixTests.RunTestSystemPrefix();
                         LocalStartFailTests.RunTestLocalStartFailureCleanup();
                         await SubObjectCurrentPathTest.TestFirstSubObjectRequestCurrentPath();
@@ -576,6 +577,11 @@ namespace RobotRaconteurTest
                 case "wsconnecttimeout":
                     {
                         await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
+                        break;
+                    }
+                case "nodedirtruncate":
+                    {
+                        NodeDirectoriesTruncateTests.RunTestStaleFilesTruncated();
                         break;
                     }
                 case "subupdatefilter":

@@ -801,6 +801,8 @@ namespace RobotRaconteurSharp
                     }
                 }
 
+                // Truncate: a longer file left by an earlier process kept its tail (old pid digits)
+                fd.Reset();
                 fd.Write(pid_str);
                 return fd;
             }
@@ -865,7 +867,8 @@ namespace RobotRaconteurSharp
                 info["username"] = username;
 
                 fd.Info = info;
-                if (!fd.WriteInfo())
+                // Truncate: a longer file left by an earlier process kept its old lines after the new ones
+                if (!fd.Reset() || !fd.WriteInfo())
                 {
                     throw new SystemResourceException("Could not initialize server");
                 }
