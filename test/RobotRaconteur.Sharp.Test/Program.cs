@@ -161,6 +161,7 @@ namespace RobotRaconteurTest
 
                         await RobotRaconteurSubTest.Manager.SubscriptionManagerEnableTest.TestEnableDisabledByType();
                         SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
+                        SubscriptionManagerIsConnectedTest.TestIsConnectedUnknownName();
 
                         RobotRaconteurSubTest.IdentifierFullMatchTest.TestIdentifierFullMatch();
 
@@ -556,6 +557,12 @@ namespace RobotRaconteurTest
                 case "submanagerinitdup":
                     {
                         SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
+                        break;
+                    }
+                // cSpell: ignore submanagerisconnected
+                case "submanagerisconnected":
+                    {
+                        SubscriptionManagerIsConnectedTest.TestIsConnectedUnknownName();
                         break;
                     }
                 case "subupdatefilter":

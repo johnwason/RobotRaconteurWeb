@@ -4174,7 +4174,17 @@ an exception.
         [PublicApi]
         public bool IsConnected(string name)
         {
-            return GetSubscription(name)?.TryGetDefaultClient<object>(out var a) ?? false;
+            // An unknown name is not connected (as IsEnabled); GetSubscription throws for it
+            ServiceSubscription sub;
+            lock (this)
+            {
+                if (!subscriptions.TryGetValue(name, out var s))
+                {
+                    return false;
+                }
+                sub = s.sub;
+            }
+            return sub?.TryGetDefaultClient<object>(out var a) ?? false;
         }
 
         /**
