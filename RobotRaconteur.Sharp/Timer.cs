@@ -318,8 +318,18 @@ namespace RobotRaconteurSharp
             }
 
             this.period = (double)(1000.0 / frequency);
-            last_time = this.node.UtcNow;
             start_time = this.node.UtcNow;
+            last_time = start_time;
+            watch.Start();
+        }
+
+        // The deadlines are kept on a monotonic clock (start time plus elapsed time). With the wall clock a forward
+        // clock step made Sleep return at once until the rate caught up (a busy loop), and a backward step stalled it
+        readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
+
+        DateTime Now()
+        {
+            return start_time + watch.Elapsed;
         }
 
         public async Task Sleep()
@@ -328,7 +338,7 @@ namespace RobotRaconteurSharp
             try
             {
                 // Do not wait when late: Task.Delay(-1) would wait forever
-                int delay = (int)(p2 - node.UtcNow).TotalMilliseconds;
+                int delay = (int)(p2 - Now()).TotalMilliseconds;
                 if (delay > 0)
                 {
                     await Task.Delay(delay).ConfigureAwait(false);
