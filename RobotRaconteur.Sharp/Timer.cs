@@ -203,32 +203,43 @@ namespace RobotRaconteurSharp
                 }
                 else
                 {
-                    RunOne().IgnoreResult();
+                    RunOne(cancel).IgnoreResult();
                 }
 
             }
         }
 
-        private async Task RunOne()
+        // c is the CancellationTokenSource of the Start() that began this run. The cancel field may belong to a later
+        // Start() by the time the delay ends: reading it made a run that was stopped fire early, cancel the restarted
+        // timer, and then dereference null
+        private async Task RunOne(CancellationTokenSource c)
         {
-            await Task.Delay(Period).ConfigureAwait(false);
-
-            if (!cancel.IsCancellationRequested)
+            try
             {
-                lock (this)
+                await Task.Delay(Period, c.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            lock (this)
+            {
+                if (c.IsCancellationRequested || !ReferenceEquals(cancel, c))
                 {
-                    cancel.Cancel();
-                    cancel = null;
-                    var e = new TimerEvent
-                    {
-                        stopped = IsRunning,
-                        last_expected = this.last_time,
-                        last_real = this.actual_last_time,
-                        current_expected = last_time + TimeSpan.FromMilliseconds(Period),
-                        current_real = node.UtcNow
-                    };
-                    handler(e);
+                    return;
                 }
+                cancel.Cancel();
+                cancel = null;
+                var e = new TimerEvent
+                {
+                    stopped = IsRunning,
+                    last_expected = this.last_time,
+                    last_real = this.actual_last_time,
+                    current_expected = last_time + TimeSpan.FromMilliseconds(Period),
+                    current_real = node.UtcNow
+                };
+                handler(e);
             }
         }
 

@@ -173,6 +173,7 @@ namespace RobotRaconteurTest
 
                         TimeSpecCompareTests.RunTestTimeSpecCompare();
                         await WallTimerEventTests.RunTestWallTimerEvents();
+                        await OneshotTimerRestartTest.TestOneshotStopStart();
                         await WallRateSleepTests.RunTestWallRateLateSleep();
                         await PulledServiceTypesTest.TestPulledServiceTypesDefinitionText();
 
@@ -544,6 +545,11 @@ namespace RobotRaconteurTest
                 case "robdefenumoverflow":
                     {
                         RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
+                        break;
+                    }
+                case "oneshottimer":
+                    {
+                        await OneshotTimerRestartTest.TestOneshotStopStart();
                         break;
                     }
                 case "subupdatefilter":
