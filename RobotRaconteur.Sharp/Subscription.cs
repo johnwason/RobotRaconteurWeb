@@ -2299,6 +2299,11 @@ of pipes and wires can be managed automatically.
 
                 foreach (var c in clients.Values)
                 {
+                    // As Core: claimed clients are left alone
+                    if (c.claimed)
+                    {
+                        continue;
+                    }
                     try
                     {
                         ServiceInfo2 info = new ServiceInfo2();
@@ -2309,15 +2314,15 @@ of pipes and wires can be managed automatically.
                         info.ConnectionURL = c.urls;
                         info.Attributes = node.GetServiceAttributes(c.client);
 
-                        c.erase = true;
-
-
                         Discovery_nodestorage node_storage = new Discovery_nodestorage();
 
                         bool connect = SubscriptionFilterUtil.FilterService(service_types, this.filter, node_storage, info, out var filter_res_urls, out var filter_res, out var filter_node);
 
-                        if (!connect && !c.claimed)
+                        if (!connect)
                         {
+                            // Only clients that no longer match are dropped. Marking every client made a matching
+                            // client be removed, and not reconnected, when it next disconnected
+                            c.erase = true;
                             var client = c.client;
                             try
                             {
@@ -2339,14 +2344,15 @@ of pipes and wires can be managed automatically.
                     {
                         LogDebug(string.Format("Error updating service by type {0}", exp), node, RobotRaconteur_LogComponent.Subscription);
                     }
-
-                    _ = Task.Run(async delegate ()
-                    {
-                        await Task.Delay(250).ConfigureAwait(false);
-                        var cancel = new CancellationTokenSource();
-                        parent.DoUpdateAllDetectedServices(this);
-                    }).IgnoreResult();
                 }
+
+                // Once, after the loop (as Core): inside it, already detected services that now match were never
+                // connected when the subscription had no clients
+                _ = Task.Run(async delegate ()
+                {
+                    await Task.Delay(250).ConfigureAwait(false);
+                    parent.DoUpdateAllDetectedServices(this);
+                }).IgnoreResult();
             }
 
 

@@ -173,6 +173,8 @@ namespace RobotRaconteurTest
                         RobotRaconteurSubTest.IdentifierFullMatchTest.TestIdentifierFullMatch();
 
                         await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeDisconnectsFiltered();
+                        await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeKeepsMatchingClient();
+                        await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeConnectsNewMatch();
 
                         MessageSerializationTest.TestPackEnumContainers();
 
@@ -640,9 +642,22 @@ namespace RobotRaconteurTest
                         await EndpointRemovedOnCloseTest.RunTestEndpointRemovedOnClose();
                         break;
                     }
+                // cSpell: ignore subupdatekeep subupdatenewmatch
+                case "subupdatekeep":
+                    {
+                        await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeKeepsMatchingClient();
+                        break;
+                    }
+                case "subupdatenewmatch":
+                    {
+                        await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeConnectsNewMatch();
+                        break;
+                    }
                 case "subupdatefilter":
                     {
                         await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeDisconnectsFiltered();
+                        await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeKeepsMatchingClient();
+                        await RobotRaconteurSubTest.Wires.SubscriptionUpdateFilterTest.TestUpdateServiceByTypeConnectsNewMatch();
                         break;
                     }
                 case "identifierfullmatch":
