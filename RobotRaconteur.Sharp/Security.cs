@@ -235,24 +235,16 @@ namespace RobotRaconteurSharp
     </para>
     <list type="table">
     <listheader>
-    <term>Policy name</term>
-    <term>Possible Values</term>
-    <term>Default</term>
+    <term>Privilege Name</term>
     <term>Description</term>
     </listheader>
     <item>
-    <term>requirevaliduser</term>
-    <term>true,false</term>
-    <term>false</term>
-    <term>Set to "true" to require a user be authenticated before accessing
-    service</term>
+    <term>objectlock</term>
+    <term>Allow user to lock objects</term>
     </item>
     <item>
-    <term>allowobjectlock</term>
-    <term>true,false</term>
-    <term>false</term>
-    <term>If "true" allow users to request object locks. requirevaliduser must
-    also be "true"</term>
+    <term>objectlockoverride</term>
+    <term>Allow user to unlock object locks made by other users</term>
     </item>
     </list>
     </remarks>
@@ -277,7 +269,7 @@ namespace RobotRaconteurSharp
         <summary>
         Construct a new PasswordFileUserAuthenticator
         </summary>
-        <summary name="data">A file stream</summary>
+        <param name="file">A file stream</param>
         <remarks>None</remarks>
         */
 
@@ -292,7 +284,7 @@ namespace RobotRaconteurSharp
         <summary>
         Construct a new PasswordFileUserAuthenticator
         </summary>
-        <summary name="data">The file text</summary>
+        <param name="data">The file text</param>
         <remarks>None</remarks>
         */
 

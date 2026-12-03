@@ -18,7 +18,7 @@ namespace RobotRaconteurSharp
 {
     /**
     <summary>
-    Represents. a point in time. Used by `wire` members to
+    Represents a point in time. Used by `wire` members to
     timestamp packets
     </summary>
     <remarks>

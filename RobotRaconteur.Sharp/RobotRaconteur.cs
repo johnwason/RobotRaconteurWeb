@@ -46,7 +46,7 @@ namespace RobotRaconteurSharp
     RobotRaconteurNode.s
     </code>
     <para>
-    The node must be shut down before existing the program,
+    The node must be shut down before exiting the program,
     or a memory leak/hard crash will occur. This can either be
     accomplished manually using the `Shutdown()` function,
     or automatically by using the ClientNodeSetup or
@@ -92,7 +92,7 @@ namespace RobotRaconteurSharp
         Get or set the current NodeID
         </summary>
         <remarks>
-        Gets or setthe current NodeID. If one has not been set,
+        Gets or sets the current NodeID. If one has not been set,
         one will be automatically generated. Cannot be set if a NodeID has been assigned.
         </remarks>
         <value />
@@ -150,7 +150,7 @@ namespace RobotRaconteurSharp
         Get or set the current NodeName
         </summary>
         <remarks>
-        Gets or set the current NodeName. If one has not been set using,
+        Gets or sets the current NodeName. If one has not been set,
         it will be an empty string. Cannot be set if a NodeName has been assigned.
         </remarks>
         */
@@ -208,7 +208,7 @@ namespace RobotRaconteurSharp
         /// Try to get the NodeName. Do not automatically generate if not previously configured
         /// </summary>
         /// <param name="nodename">The current NodeName</param>
-        /// <returns>true if NodeID has been configured, otherwise false</returns>
+        /// <returns>true if NodeName has been configured, otherwise false</returns>
         [PublicApi]
         public bool TryGetNodeName(out string nodename)
         {
@@ -868,7 +868,7 @@ namespace RobotRaconteurSharp
             }
             else
             {
-                throw new DataTypeException("May types can only be keyed by int32 and string");
+                throw new DataTypeException("Map types can only be keyed by int32 and string");
             }
         }
 
@@ -2597,8 +2597,9 @@ namespace RobotRaconteurSharp
         </remarks>
         <param name="id">The NodeID to find</param>
         <param name="schemes">A list of transport types to search, ie `rr+tcp`, `rr+local`, `rrs+tcp`,
+        etc</param>
         <param name="cancel">The cancellation token for the operation</param>
-        etc</param> <returns>The detected nodes</returns>
+        <returns>The detected nodes</returns>
         */
         [PublicApi]
         public async Task<NodeInfo2[]> FindNodeByID(NodeID id, string[] schemes, CancellationToken cancel)
@@ -2711,7 +2712,7 @@ namespace RobotRaconteurSharp
         </summary>
         <remarks>
         <para>
-        Monitor locks are intendended for short operations that require
+        Monitor locks are intended for short operations that require
         guarding to prevent races, corruption, or other concurrency problems.
         Monitors emulate a single thread locking the service object.
         </para>
