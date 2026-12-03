@@ -1305,6 +1305,20 @@ namespace RobotRaconteurSharp
                         {
                             lock (this)
                             {
+                                // Check the target node, and that a connection that was already created stays with
+                                // its client, before applying anything: a rejected CreateConnection used to switch the
+                                // connection to message version 4 anyway, and a repeat on a live connection replaced
+                                // its remote NodeID (as Core)
+                                bool name_ok = header.ReceiverNodeName == "" || header.ReceiverNodeName == node.NodeName;
+                                bool for_node = (header.ReceiverNodeID.IsAnyNode || header.ReceiverNodeID == node.NodeID) && name_ok;
+                                bool same_client = m_RemoteNodeID.IsAnyNode || m_RemoteNodeID == header.SenderNodeID;
+                                if (!for_node || !same_client)
+                                {
+                                    mmret.Error = MessageErrorType.NodeNotFound;
+                                    mmret.AddElement("errorname", "RobotRaconteur.NodeNotFound");
+                                    mmret.AddElement("errorstring", "Node not found");
+                                    return Task.FromResult(mmret);
+                                }
 
                                 if (request.TryFindElement("capabilities", out var elem_caps))
                                 {
@@ -1356,28 +1370,9 @@ namespace RobotRaconteurSharp
                                     mmret.AddElement("capabilities", ret_caps.ToArray());
                                 }
 
-                                if (header.ReceiverNodeID.IsAnyNode && (header.ReceiverNodeName == "" || header.ReceiverNodeName == node.NodeName))
-                                {
-                                    m_RemoteNodeID = header.SenderNodeID;
-                                    return Task.FromResult(mmret);
-                                }
-
-                                if (header.ReceiverNodeID == node.NodeID)
-                                {
-                                    if (header.ReceiverNodeName == "" || header.ReceiverNodeName == node.NodeName)
-                                    {
-                                        m_RemoteNodeID = header.SenderNodeID;
-                                        return Task.FromResult(mmret);
-                                    }
-                                }
-
+                                m_RemoteNodeID = header.SenderNodeID;
+                                return Task.FromResult(mmret);
                             }
-
-                            mmret.Error = MessageErrorType.NodeNotFound;
-                            mmret.AddElement("errorname", "RobotRaconteur.NodeNotFound");
-                            mmret.AddElement("errorstring", "Node not found");
-
-                            break;
                         }
 
 

@@ -133,6 +133,7 @@ namespace RobotRaconteurTest
                         await AttributesTest.RunAttributesTest();
                         await SpecialRequestSingleEntryTest.RunTestSpecialRequestSingleEntry();
                         await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
+                        await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -496,6 +497,11 @@ namespace RobotRaconteurTest
                 case "broadcasteracks":
                     {
                         PipeBroadcasterAckTest.TestBogusAcksIgnored();
+                        break;
+                    }
+                case "createconnectionnodecheck":
+                    {
+                        await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
                         break;
                     }
                 case "subupdatefilter":
