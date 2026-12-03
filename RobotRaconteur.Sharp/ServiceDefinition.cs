@@ -3472,11 +3472,14 @@ namespace RobotRaconteurSharp
             return c.Name;
         }
 
-        internal static void VerifyConstantStruct(ConstantDefinition c, ServiceDefinition def, Dictionary<string, ConstantDefinition> constants, List<string> parent_types)
+        // parent_types is the chain of struct constants from the one being verified: each call works on its own copy
+        // (it was one shared list, so a constant referenced by two fields was taken for a recursive one). verified
+        // holds the struct constants already checked, so a constant used by several fields is walked once instead of
+        // once per path
+        internal static void VerifyConstantStruct(ConstantDefinition c, ServiceDefinition def, Dictionary<string, ConstantDefinition> constants, List<string> parent_types, HashSet<string> verified = null)
         {
-
-
             var fields = c.ValueToStructFields();
+            parent_types = new List<string>(parent_types);
             parent_types.Add(c.Name);
             foreach (var e in fields)
             {
@@ -3493,9 +3496,9 @@ namespace RobotRaconteurSharp
                     if (f.Name == e.ConstantRefName)
                     {
                         found = true;
-                        if (f.Type.Type == DataTypes.namedtype_t)
+                        if (f.Type.Type == DataTypes.namedtype_t && !(verified != null && verified.Contains(f.Name)))
                         {
-                            VerifyConstantStruct(f, def, constants, parent_types);
+                            VerifyConstantStruct(f, def, constants, parent_types, verified);
                         }
                         break;
                     }
@@ -3503,6 +3506,8 @@ namespace RobotRaconteurSharp
 
                 if (!found) throw new ServiceDefinitionVerifyException("Error in constant " + c.Name + "\": struct field " + e.ConstantRefName + " not found", c.ParseInfo);
             }
+
+            verified?.Add(c.Name);
         }
 
         internal static string VerifyConstant(ConstantDefinition c, ServiceDefinition def, Dictionary<string, ConstantDefinition> constants)
@@ -3512,7 +3517,7 @@ namespace RobotRaconteurSharp
 
             if (c.Type.Type == DataTypes.namedtype_t)
             {
-                VerifyConstantStruct(c, def, constants, new List<string>());
+                VerifyConstantStruct(c, def, constants, new List<string>(), new HashSet<string>());
 
             }
 

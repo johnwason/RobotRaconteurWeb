@@ -126,6 +126,7 @@ namespace RobotRaconteurTest
                         RobDefUniqueNamesTests.RunTestUniqueNames();
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
                         RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
+                        RobDefConstantStructTests.RunTestConstantStructChain();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         await ServiceTests.RunTcpWebSocketLoopback();
@@ -612,6 +613,11 @@ namespace RobotRaconteurTest
                 case "subclosewait":
                     {
                         await SubscriptionCloseWaitTest.TestCloseWakesGetDefaultClientWait();
+                        break;
+                    }
+                case "robdefconststruct":
+                    {
+                        RobDefConstantStructTests.RunTestConstantStructChain();
                         break;
                     }
                 case "subupdatefilter":
