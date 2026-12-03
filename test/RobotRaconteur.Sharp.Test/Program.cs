@@ -160,6 +160,7 @@ namespace RobotRaconteurTest
                         await RobotRaconteurSubTest.Pipes.PipeSubscriptionBacklogTest.TestPipeSubscriptionMaxBacklog();
 
                         await RobotRaconteurSubTest.Manager.SubscriptionManagerEnableTest.TestEnableDisabledByType();
+                        SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
 
                         RobotRaconteurSubTest.IdentifierFullMatchTest.TestIdentifierFullMatch();
 
@@ -550,6 +551,11 @@ namespace RobotRaconteurTest
                 case "oneshottimer":
                     {
                         await OneshotTimerRestartTest.TestOneshotStopStart();
+                        break;
+                    }
+                case "submanagerinitdup":
+                    {
+                        SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
                         break;
                     }
                 case "subupdatefilter":

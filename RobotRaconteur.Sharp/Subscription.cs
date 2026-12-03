@@ -3995,6 +3995,17 @@ an exception.
         {
             lock (this)
             {
+                // Check the names first: CreateSubscription starts the subscription, and one that cannot be added
+                // (duplicate name) would keep running where the manager cannot reach it
+                var names = new HashSet<string>(subscriptions.Keys);
+                foreach (var e in details)
+                {
+                    if (!names.Add(e.Name))
+                    {
+                        throw new ArgumentException("Subscription already exists: " + e.Name);
+                    }
+                }
+
                 foreach (var e in details)
                 {
                     var s = new ServiceSubscriptionManager_subscription()
