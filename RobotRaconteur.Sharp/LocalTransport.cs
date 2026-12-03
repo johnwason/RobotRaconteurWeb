@@ -1417,15 +1417,15 @@ namespace RobotRaconteurSharp
 
         public static LocalTransportNodeLock<T> Lock(T id)
         {
-            if (!nodeids.Add(id))
+            lock (nodeids)
             {
-                return null;
+                if (!nodeids.Add(id))
+                {
+                    return null;
+                }
             }
-            else
-            {
-                var o = new LocalTransportNodeLock<T>() { release_id = id };
-                return o;
-            }
+            var o = new LocalTransportNodeLock<T>() { release_id = id };
+            return o;
         }
 
         T release_id;
