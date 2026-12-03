@@ -2876,7 +2876,8 @@ namespace RobotRaconteurSharp
 
             for (int i = 0; i < count; i++)
             {
-                o += strvals[r.Next(0, (strvals.Length - 1))];
+                // The upper bound of Random.Next is exclusive: Length - 1 never picked the last character ('9')
+                o += strvals[r.Next(0, strvals.Length)];
             }
             return o;
         }

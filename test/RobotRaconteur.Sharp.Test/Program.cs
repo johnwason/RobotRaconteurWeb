@@ -124,6 +124,7 @@ namespace RobotRaconteurTest
                         RobDefTypeWalkTests.RunTestTypeWalks();
                         RobDefCommaListTests.RunTestMemberCommaLists();
                         RobDefUniqueNamesTests.RunTestUniqueNames();
+                        RandomStringTests.RunTestRandomStringUsesWholeAlphabet();
                         NodeIDParseTests.RunTestNodeIDParseWholeString();
                         RobDefModifierWarningsTests.RunTestModifierWarnings();
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
@@ -616,6 +617,12 @@ namespace RobotRaconteurTest
                 case "nodeidparse":
                     {
                         NodeIDParseTests.RunTestNodeIDParseWholeString();
+                        break;
+                    }
+                // cSpell: ignore randomstring
+                case "randomstring":
+                    {
+                        RandomStringTests.RunTestRandomStringUsesWholeAlphabet();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
