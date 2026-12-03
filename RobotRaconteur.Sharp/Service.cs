@@ -1225,7 +1225,6 @@ namespace RobotRaconteurSharp
                     {
 
                         await ClientLockOp(m, ret, e).ConfigureAwait(false);
-                        ret.AddElement("return", "OK");
                         return ret;
                     }
 
