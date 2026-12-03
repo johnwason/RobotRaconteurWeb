@@ -3743,7 +3743,8 @@ namespace RobotRaconteurSharp
                             foreach (var o in obj.Options)
                             {
                                 var r = new Regex("^[ \\t]*pipe[ \\t]+" + m.Name + "[ \\t]+unreliable[ \\t]*$");
-                                if (!r.IsMatch(o))
+                                // As Core: warn when an old style "option pipe <name> unreliable" duplicates the modifier
+                                if (r.IsMatch(o))
                                 {
                                     warnings.Add(new ServiceDefinitionParseException("Invalid member modifier combination: [unreliable]", m.ParseInfo));
                                 }
@@ -3772,7 +3773,7 @@ namespace RobotRaconteurSharp
                     }
                 }
 
-                if (nolock)
+                if (nolockread)
                 {
                     if (s == "nolockread")
                     {
@@ -3804,9 +3805,9 @@ namespace RobotRaconteurSharp
                     {
                         if (urgent_found)
                         {
-                            warnings.Add(new ServiceDefinitionParseException("Invalid member modifier combination: [nolock]", m.ParseInfo));
+                            warnings.Add(new ServiceDefinitionParseException("Invalid member modifier combination: [urgent]", m.ParseInfo));
                         }
-                        nolock_found = true;
+                        urgent_found = true;
                         continue;
                     }
                 }
