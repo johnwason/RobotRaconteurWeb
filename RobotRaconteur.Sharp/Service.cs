@@ -729,7 +729,10 @@ namespace RobotRaconteurSharp
             {
                 skel.objectlock.AddSkel(skel1);
             }
-            skels[ppath] = skel1;
+            lock (skels)
+            {
+                skels[ppath] = skel1;
+            }
             return skel1;
         }
 
