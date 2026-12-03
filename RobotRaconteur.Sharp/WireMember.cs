@@ -983,25 +983,31 @@ namespace RobotRaconteurSharp
 
         public async override Task<WireConnection> Connect(CancellationToken cancel = default(CancellationToken))
         {
+            // The "Already connected" check is outside the try: inside it, the catch cleared the live connection, so
+            // a second Connect orphaned the first and a third one succeeded
+            WireConnection c;
+            lock (connect_lock)
+            {
+                if (connection != null) throw new InvalidOperationException("Already connected");
+                c = new WireConnection(this);
+                connection = c;
+            }
 
             try
             {
-                lock (connect_lock)
-                {
-                    if (connection != null) throw new InvalidOperationException("Already connected");
-                    connection = new WireConnection(this);
-
-                }
                 MessageEntry m = new MessageEntry(MessageEntryType.WireConnectReq, MemberName);
                 MessageEntry ret = await stub.ProcessRequest(m, cancel).ConfigureAwait(false);
 
 
-                return connection;
+                return c;
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                connection = null;
-                throw e;
+                lock (connect_lock)
+                {
+                    if (connection == c) connection = null;
+                }
+                throw;
             }
 
         }

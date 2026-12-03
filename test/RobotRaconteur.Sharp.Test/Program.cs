@@ -236,6 +236,7 @@ namespace RobotRaconteurTest
                         DiscoveryAnnounceValidationTests.RunTestAnnounceValidation();
                         DiscoveryAnnounceValidationTests.RunTestAnnounceLoopbackSender();
                         await MemoryMaxTransferSizeTests.RunTestMaxTransferSizeTooSmall();
+                        await WireClientDoubleConnectTest.RunTestDoubleConnectKeepsConnection();
                         await MultiDimMemorySplitCarryTest.RunTestSplitAboveTwoDims();
                         await ServiceLockSessionTests.RunTestReleaseClientLockOtherSession();
                         await ServiceLockAsyncTests.RunTestLockAfterAsyncGetter();
@@ -585,6 +586,12 @@ namespace RobotRaconteurTest
                 case "multidimsplitcarry":
                     {
                         await MultiDimMemorySplitCarryTest.RunTestSplitAboveTwoDims();
+                        break;
+                    }
+                // cSpell: ignore wiredoubleconnect
+                case "wiredoubleconnect":
+                    {
+                        await WireClientDoubleConnectTest.RunTestDoubleConnectKeepsConnection();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
