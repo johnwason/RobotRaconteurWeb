@@ -2235,7 +2235,8 @@ namespace RobotRaconteurSharp
                     byte[] b = new byte[4];
                     r.NextBytes(b);
                     local_endpoint = BitConverter.ToUInt32(b, 0);
-                } while (endpoints.ContainsKey(local_endpoint));
+                    // 0 means "no endpoint" to the transports
+                } while (local_endpoint == 0 || endpoints.ContainsKey(local_endpoint));
 
                 e.m_LocalEndpoint = local_endpoint;
                 endpoints.Add(local_endpoint, e);
