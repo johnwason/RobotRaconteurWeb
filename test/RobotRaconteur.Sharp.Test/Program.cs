@@ -216,7 +216,7 @@ namespace RobotRaconteurTest
                         await RobotRaconteurSubTest.IntraDetectedNodesTests.RunTestIntraGetDetectedNodes();
                         await ReplyEntryTypeTest.TestUnhandledReplyEntryType();
 
-                        ServiceStateNonceTests.RunTestAnnounceNonce(); await ServiceStateNonceTests.RunTestLocalInfoFileNonce();
+                        ServiceStateNonceTests.RunTestAnnounceNonce(); await ServiceStateNonceTests.RunTestLocalInfoFileNonce(); ServiceStateNonceTests.RunTestRegisterServiceContextNonce();
                         await CheckServiceCapabilityTest.TestCheckServiceCapability();
 
                         await RobotRaconteurSharp.Test.FindServiceByTypeIndexTests.RunTestFindServiceByTypeSkippedNode();
@@ -594,6 +594,12 @@ namespace RobotRaconteurTest
                 case "wiredoubleconnect":
                     {
                         await WireClientDoubleConnectTest.RunTestDoubleConnectKeepsConnection();
+                        break;
+                    }
+                // cSpell: ignore registerctxnonce
+                case "registerctxnonce":
+                    {
+                        ServiceStateNonceTests.RunTestRegisterServiceContextNonce();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout

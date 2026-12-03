@@ -1353,6 +1353,10 @@ namespace RobotRaconteurSharp
                 }
 
                 services.Add(c.ServiceName, c);
+
+                // As the other overload and Core: discovery clients use the nonce to see that the services changed
+                UpdateServiceStateNonce();
+
                 LogInfo(string.Format("Service {0} registered", c.ServiceName), this, RobotRaconteur_LogComponent.Node);
                 return c;
             }

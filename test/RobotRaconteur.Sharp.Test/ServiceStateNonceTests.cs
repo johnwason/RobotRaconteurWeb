@@ -29,6 +29,28 @@ namespace RobotRaconteurSharp.Test
             }
         }
 
+        // RegisterService(ServerContext) did not update the nonce, so discovery clients did not see the new service
+        public static void RunTestRegisterServiceContextNonce()
+        {
+            var node = new RobotRaconteurNode();
+            try
+            {
+                node.RegisterServiceType(new com.robotraconteur.testing.TestService3.com__robotraconteur__testing__TestService3Factory(node));
+                node.UpdateServiceStateNonce();
+                var nonce1 = node.ServiceStateNonce;
+
+                var c = new ServerContext(node.GetServiceType("com.robotraconteur.testing.TestService3"), node);
+                c.SetBaseObject("nonce_ctx_service", new testroot3_impl());
+                node.RegisterService(c);
+
+                RRAssert.AreNotEqual(node.ServiceStateNonce, nonce1);
+            }
+            finally
+            {
+                node.Shutdown();
+            }
+        }
+
         static async Task<string> GetLocalNonce(LocalTransport t, NodeID id)
         {
             var n = await t.GetDetectedNodes(default(CancellationToken));
