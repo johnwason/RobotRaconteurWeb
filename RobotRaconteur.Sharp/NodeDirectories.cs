@@ -472,7 +472,6 @@ namespace RobotRaconteurSharp
             {
                 if (node != null)
                 {
-                    // Assuming you have a suitable logging method in your RobotRaconteurNode class
                     LogWarning($"Error resolving {dirType}: {e.Message}", node, RobotRaconteur_LogComponent.Node, "NodeDirectories");
                 }
             }

@@ -146,12 +146,6 @@ namespace RobotRaconteurSharp
         }
         public virtual object UnpackPod(object m)
         {
-            /*var m2 = m as MessageElementPod;
-            if (m2 != null)
-            {
-
-                return UnpackPod(m2);
-            }*/
             var m2 = (MessageElementNestedElementList)m;
 
             if (m2.Type == DataTypes.pod_array_t)
@@ -313,12 +307,6 @@ namespace RobotRaconteurSharp
         }
         public virtual object UnpackNamedArray(object m)
         {
-            /*var m2 = m as MessageElementPod;
-            if (m2 != null)
-            {
-
-                return UnpackPod(m2);
-            }*/
             var m2 = (MessageElementNestedElementList)m;
 
             if (m2.Type == DataTypes.namedarray_array_t)

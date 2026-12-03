@@ -990,11 +990,6 @@ namespace RobotRaconteurSharp
                     local_transport.EnableNodeDiscoveryListening();
                 }
 
-                // Note: The part about "Always announces due to file watching by clients" was commented out in the original code.
-                // if (config.GetOptionOrDefaultAsBool("discovery-announce-enable"))
-                //{
-                //  Always announces due to file watching by clients
-                //}
 
             }
             if (!string.IsNullOrEmpty(nodeId))

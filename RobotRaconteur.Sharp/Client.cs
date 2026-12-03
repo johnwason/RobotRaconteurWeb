@@ -516,7 +516,6 @@ namespace RobotRaconteurSharp
                     lock (stubs)
                     {
                         string[] objkeys = stubs.Keys.Where(x => x == path || x.StartsWith(path + ".")).ToArray();
-                        //if (objkeys.Count() == 0) throw new ServiceException("Unknown service path");
 
                         foreach (string path1 in objkeys)
                         {

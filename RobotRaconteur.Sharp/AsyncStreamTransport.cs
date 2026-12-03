@@ -534,7 +534,6 @@ namespace RobotRaconteurSharp
                             }
                         }
 
-                        //if (mes.entries[0].EntryType != MessageEntryType.ConnectionTest && mes.entries[0].EntryType != MessageEntryType.ConnectionTestRet)
                         {
                             tlastrec = DateTime.UtcNow;
                         }
@@ -1123,7 +1122,6 @@ namespace RobotRaconteurSharp
                 foreach (var t in streamop_queue)
                 {
                     q1.Add(t);
-                    //t.TrySetException(new ConnectionException("Transport connection closed"));
                 }
 
                 streamop_queue.Clear();
@@ -1133,13 +1131,11 @@ namespace RobotRaconteurSharp
 
                 foreach (var t in CheckStreamCapability_queue)
                 {
-                    //t.TrySetException(new ConnectionException("Transport connection closed"));
                     q2.Add(t);
                 }
 
                 CheckStreamCapability_queue.Clear();
 
-                //CheckStreamCapability_ret.TrySetException(new ConnectionException("Transport connection closed"));
                 r2 = CheckStreamCapability_ret;
                 CheckStreamCapability_ret = null;
                 h1 = clienthandshake_recv_task;

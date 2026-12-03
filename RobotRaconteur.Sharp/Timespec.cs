@@ -196,11 +196,6 @@ namespace RobotRaconteurSharp
 
 
 
-        /*[DllImport("Kernel32.dll")]
-        private static extern bool QueryPerformanceCounter(out long lpPerformanceCount);
-
-        [DllImport("Kernel32.dll")]
-        private static extern bool QueryPerformanceFrequency(out long lpFrequency);*/
 
         private static bool QueryPerformanceCounter(out long lpPerformanceCount)
         {

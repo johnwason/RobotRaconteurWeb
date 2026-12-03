@@ -804,17 +804,6 @@ namespace RobotRaconteurSharp
             return ServiceSubscriptionFilterAttributeGroupDoFilter<object>(Operation, Attributes, Groups, values);
         }
 
-        /*public bool IsMatch(Dictionary<string, object> values)
-        {
-            // TODO: Implementation
-            throw new NotImplementedException();
-        }
-
-        public bool IsMatch(Dictionary<string, string> values)
-        {
-            // TODO: Implementation
-            throw new NotImplementedException();
-        }*/
 
         /// <summary>
         /// Compare the group to a value
@@ -1616,7 +1605,6 @@ namespace RobotRaconteurSharp
                     }
                     try
                     {
-                        //ClientContext.ClientServiceListenerDelegate client_listener = delegate (ClientContext context, ClientServiceListenerEventType evt, object param) { };
                         o = await node.ConnectService(client.urls, client.username, client.credentials, null, ServiceSubscription_ConnectServiceType(node, client.service_type), cancel.Token).ConfigureAwait(false);
                         lock (client)
                         {

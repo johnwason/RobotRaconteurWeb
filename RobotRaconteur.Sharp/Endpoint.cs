@@ -44,8 +44,6 @@ namespace RobotRaconteurSharp
         protected ushort MessageNumber = 0;
 
         protected object MessageNumberLock = new object();
-        //public Transport transport;
-        //public uint transport_id;
 
         protected internal readonly RobotRaconteurNode node;
 

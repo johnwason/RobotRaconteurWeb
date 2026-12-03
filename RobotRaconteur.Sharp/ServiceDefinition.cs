@@ -3866,7 +3866,6 @@ namespace RobotRaconteurSharp
                         {
                             throw new ServiceDefinitionVerifyException("Generator return must use generator container", f.ParseInfo);
                         }
-                        //VerifyReturnType(f.ReturnType, def, defs);
                     }
 
                     if (f.Parameters.Count > 0 && f.Parameters.Last().ContainerType == DataTypes_ContainerTypes.generator)
@@ -4097,7 +4096,6 @@ namespace RobotRaconteurSharp
         internal static bool CompareTypeDefinition(ServiceDefinition d1, TypeDefinition t1, ServiceDefinition d2, TypeDefinition t2)
         {
             if (t1.Name != t2.Name) return false;
-            //if (t1.ImportedType!=t2.ImportedType) return false;
             if (t1.ArrayType != t2.ArrayType) return false;
             if (t1.ArrayType != DataTypes_ArrayTypes.none)
             {
