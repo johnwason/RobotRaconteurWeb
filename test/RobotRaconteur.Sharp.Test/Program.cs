@@ -121,6 +121,12 @@ namespace RobotRaconteurTest
                         ErrorMappingTests.TestArgumentOutOfRangeMapping();
 
                         RobDefTest.RunRobDefNoServiceNameTest();
+                        RobDefTypeWalkTests.RunTestTypeWalks();
+                        RobDefCommaListTests.RunTestMemberCommaLists();
+                        RobDefUniqueNamesTests.RunTestUniqueNames();
+                        RobDefContinuationTests.RunTestLineContinuationLineNumbers();
+                        RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
+                        RobDefConstantStructTests.RunTestConstantStructChain();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
                         await ServiceTests.RunTcpWebSocketLoopback();
@@ -129,6 +135,13 @@ namespace RobotRaconteurTest
 
                         await AttributesTest.RunAttributesTest();
                         await SpecialRequestSingleEntryTest.RunTestSpecialRequestSingleEntry();
+                        await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
+                        await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
+                        await ConnectClientOnceTest.RunTestConnectClientOnce();
+                        TcpPortZeroTest.TestPortZeroSamePort();
+                        await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
+                        await Http404ResponseTest.TestHttp404HasBlankLine();
+                        await EndpointRemovedOnCloseTest.RunTestEndpointRemovedOnClose();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
                         WebSocketDefaultOriginsTests.RunTestDefaultOrigins();
                         ErrorCodesTest.TestCoreErrorCodes();
@@ -152,6 +165,10 @@ namespace RobotRaconteurTest
                         await RobotRaconteurSubTest.Pipes.PipeSubscriptionBacklogTest.TestPipeSubscriptionMaxBacklog();
 
                         await RobotRaconteurSubTest.Manager.SubscriptionManagerEnableTest.TestEnableDisabledByType();
+                        SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
+                        SubscriptionManagerIsConnectedTest.TestIsConnectedUnknownName();
+                        await WireSubscriptionCloseWaitTest.TestCloseWakesWaitInValueValid();
+                        await SubscriptionCloseWaitTest.TestCloseWakesGetDefaultClientWait();
 
                         RobotRaconteurSubTest.IdentifierFullMatchTest.TestIdentifierFullMatch();
 
@@ -161,10 +178,12 @@ namespace RobotRaconteurTest
 
                         PasswordFileNullCredentialTests.RunTestNullCredentials();
                         PasswordFileParseTests.RunTestPasswordFileWhitespace();
+                        PasswordFileShortLineTests.RunTestPasswordFileShortLine();
                         MessageSerializationTest.TestVarValueNestedContainers();
 
                         TimeSpecCompareTests.RunTestTimeSpecCompare();
                         await WallTimerEventTests.RunTestWallTimerEvents();
+                        await OneshotTimerRestartTest.TestOneshotStopStart();
                         await WallRateSleepTests.RunTestWallRateLateSleep();
                         await PulledServiceTypesTest.TestPulledServiceTypesDefinitionText();
 
@@ -172,13 +191,20 @@ namespace RobotRaconteurTest
                         await PullServiceDefsCycleTest.TestPullServiceDefinitionImportCycle();
 
                         CommandLineConfigParserTests.RunTestCommandLineOptions();
+                        NodeSetupTcpPortRangeTest.TestTcpPortOutOfRange();
+                        NodeSetupFailureShutdownTest.TestNodeShutDownWhenSetupFails();
                         await TransportListenerLeakTest.TestTransportListenerRemoved();
 
                         NodeDirectoriesNodeIdStoreTests.RunTestOversizedNameFileReplaced();
                         NodeDirectoriesNameFdTests.RunTestNameFileClosedAfterStart();
                         await GeneratorCleanupTest.TestGeneratorCleanup();
+                        PipeBroadcasterAckTest.TestBogusAcksIgnored();
+                        DownsamplerMaxTest.TestDownsampleMaxValue();
+                        await GeneratorOwnerTest.TestGeneratorOwnerCheckedFirst();
+                        await FindObjRefCachedTypeTest.TestCachedStubTypeChecked();
 
                         NodeDirectoriesLockTests.RunTestNodeNameLockInUse();
+                        NodeDirectoriesTruncateTests.RunTestStaleFilesTruncated();
                         NodeDirectoriesPrefixTests.RunTestSystemPrefix();
                         LocalStartFailTests.RunTestLocalStartFailureCleanup();
                         await SubObjectCurrentPathTest.TestFirstSubObjectRequestCurrentPath();
@@ -466,6 +492,138 @@ namespace RobotRaconteurTest
                 case "packenum":
                     {
                         MessageSerializationTest.TestPackEnumContainers();
+                        break;
+                    }
+                case "robdeftypewalks":
+                    {
+                        RobDefTypeWalkTests.RunTestTypeWalks();
+                        break;
+                    }
+                case "commalist":
+                    {
+                        RobDefCommaListTests.RunTestMemberCommaLists();
+                        break;
+                    }
+                case "robdefunique":
+                    {
+                        RobDefUniqueNamesTests.RunTestUniqueNames();
+                        break;
+                    }
+                case "protocolreplyqueue":
+                    {
+                        await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
+                        break;
+                    }
+                case "broadcasteracks":
+                    {
+                        PipeBroadcasterAckTest.TestBogusAcksIgnored();
+                        break;
+                    }
+                case "createconnectionnodecheck":
+                    {
+                        await CreateConnectionNodeCheckTest.TestCreateConnectionNodeCheck();
+                        break;
+                    }
+                case "connectclientonce":
+                    {
+                        await ConnectClientOnceTest.RunTestConnectClientOnce();
+                        break;
+                    }
+                case "downsamplermax":
+                    {
+                        DownsamplerMaxTest.TestDownsampleMaxValue();
+                        break;
+                    }
+                case "generatorowner":
+                    {
+                        await GeneratorOwnerTest.TestGeneratorOwnerCheckedFirst();
+                        break;
+                    }
+                case "findobjreftype":
+                    {
+                        await FindObjRefCachedTypeTest.TestCachedStubTypeChecked();
+                        break;
+                    }
+                case "robdefcontinuation":
+                    {
+                        RobDefContinuationTests.RunTestLineContinuationLineNumbers();
+                        break;
+                    }
+                case "nodesetupportrange":
+                    {
+                        NodeSetupTcpPortRangeTest.TestTcpPortOutOfRange();
+                        break;
+                    }
+                case "robdefenumoverflow":
+                    {
+                        RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
+                        break;
+                    }
+                case "oneshottimer":
+                    {
+                        await OneshotTimerRestartTest.TestOneshotStopStart();
+                        break;
+                    }
+                case "submanagerinitdup":
+                    {
+                        SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
+                        break;
+                    }
+                // cSpell: ignore submanagerisconnected
+                case "submanagerisconnected":
+                    {
+                        SubscriptionManagerIsConnectedTest.TestIsConnectedUnknownName();
+                        break;
+                    }
+                case "tcpportzero":
+                    {
+                        TcpPortZeroTest.TestPortZeroSamePort();
+                        break;
+                    }
+                // cSpell: ignore wsconnecttimeout
+                case "wsconnecttimeout":
+                    {
+                        await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
+                        break;
+                    }
+                case "nodedirtruncate":
+                    {
+                        NodeDirectoriesTruncateTests.RunTestStaleFilesTruncated();
+                        break;
+                    }
+                case "http404":
+                    {
+                        await Http404ResponseTest.TestHttp404HasBlankLine();
+                        break;
+                    }
+                case "passwordshortline":
+                    {
+                        PasswordFileShortLineTests.RunTestPasswordFileShortLine();
+                        break;
+                    }
+                case "nodesetupfailshutdown":
+                    {
+                        NodeSetupFailureShutdownTest.TestNodeShutDownWhenSetupFails();
+                        break;
+                    }
+                case "wiresubclosewait":
+                    {
+                        await WireSubscriptionCloseWaitTest.TestCloseWakesWaitInValueValid();
+                        break;
+                    }
+                case "subclosewait":
+                    {
+                        await SubscriptionCloseWaitTest.TestCloseWakesGetDefaultClientWait();
+                        break;
+                    }
+                case "robdefconststruct":
+                    {
+                        RobDefConstantStructTests.RunTestConstantStructChain();
+                        break;
+                    }
+                case "endpointremovedonclose":
+                    {
+                        await EndpointRemovedOnCloseTest.RunTestEndpointRemovedOnClose();
                         break;
                     }
                 case "subupdatefilter":

@@ -315,6 +315,15 @@ namespace RobotRaconteurSharp
                     continue;
                 }
                 string[] g = l1.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+                // username, password hash and privileges; a short line threw IndexOutOfRangeException
+                if (g.Length < 3)
+                {
+                    throw new ArgumentException("Invalid password file line: " + l1);
+                }
+                if (validusers.ContainsKey(g[0]))
+                {
+                    throw new ArgumentException("Duplicate user in password file: " + g[0]);
+                }
                 User u = new User();
                 u.username = g[0];
                 u.passwordhash = g[1];

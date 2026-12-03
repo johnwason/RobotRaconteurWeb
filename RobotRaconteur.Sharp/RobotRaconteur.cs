@@ -84,7 +84,7 @@ namespace RobotRaconteurSharp
          * <remarks>None</remarks>
          */
         [PublicApi]
-        public const string Version = "0.22.2";
+        public const string Version = "0.22.3";
 
         private NodeID m_NodeID;
         /**
@@ -1428,11 +1428,43 @@ namespace RobotRaconteurSharp
                 transport_count++;
                 c.TransportID = transport_count;
                 transports.Add(transport_count, c);
+                c.TransportListeners += ServerEndpointTransportListener;
 #if RR_LOG_TRACE
                 LogTrace(string.Format("Transport {0} registered", c.UrlSchemeString), this, component: RobotRaconteur_LogComponent.Node);
 #endif
                 return transport_count;
             }
+        }
+
+        // A service client whose transport connection closed is removed from the node and its service, as Core does,
+        // instead of staying until the endpoint inactivity timeout
+        private void ServerEndpointTransportListener(Transport transport, TransportListenerEventType ev, object parameter)
+        {
+            if (ev != TransportListenerEventType.TransportConnectionClosed || !(parameter is uint ep) || ep == 0)
+            {
+                return;
+            }
+            ServerEndpoint se;
+            lock (endpoints)
+            {
+                endpoints.TryGetValue(ep, out var e);
+                se = e as ServerEndpoint;
+            }
+            if (se == null || se.transport != transport.TransportID)
+            {
+                return;
+            }
+            Task.Run(() =>
+            {
+                try
+                {
+                    se.service.RemoveClient(se);
+                }
+                catch (Exception exp)
+                {
+                    LogDebug("Error removing closed client endpoint: " + exp.Message, this, component: RobotRaconteur_LogComponent.Node, endpoint: ep);
+                }
+            }).IgnoreResult();
         }
 
 #pragma warning disable 1591
@@ -2235,7 +2267,8 @@ namespace RobotRaconteurSharp
                     byte[] b = new byte[4];
                     r.NextBytes(b);
                     local_endpoint = BitConverter.ToUInt32(b, 0);
-                } while (endpoints.ContainsKey(local_endpoint));
+                    // 0 means "no endpoint" to the transports
+                } while (local_endpoint == 0 || endpoints.ContainsKey(local_endpoint));
 
                 e.m_LocalEndpoint = local_endpoint;
                 endpoints.Add(local_endpoint, e);

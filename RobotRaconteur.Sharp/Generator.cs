@@ -393,13 +393,19 @@ namespace RobotRaconteurSharp
 
         protected internal DateTime last_access_time;
 
+        // Generator idle times are measured with a monotonic clock: with the wall clock, a forward clock step of more
+        // than the idle timeout (NTP sync on a device without an RTC) destroyed every open generator at the next cleanup
+        static readonly DateTime monotonic_base = DateTime.UtcNow;
+        static readonly System.Diagnostics.Stopwatch monotonic_watch = System.Diagnostics.Stopwatch.StartNew();
+        internal static DateTime MonotonicUtcNow => monotonic_base + monotonic_watch.Elapsed;
+
         protected GeneratorServerBase(string name, int index, ServiceSkel skel, ServerEndpoint ep)
         {
             this.name = name;
             this.index = index;
             this.skel = skel;
             this.ep = ep;
-            this.last_access_time = DateTime.UtcNow;
+            this.last_access_time = MonotonicUtcNow;
         }
 
         public uint Endpoint { get => ep.LocalEndpoint; }

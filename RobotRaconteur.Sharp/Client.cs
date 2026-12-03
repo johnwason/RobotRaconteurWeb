@@ -130,6 +130,8 @@ namespace RobotRaconteurSharp
     public class ClientContext : Endpoint
     {
         protected internal Dictionary<string, ServiceStub> stubs;
+        // The object type each stub in stubs was created for, to check typed lookups of a cached stub
+        readonly Dictionary<string, string> stub_types = new Dictionary<string, string>();
 
 
 
@@ -161,13 +163,23 @@ namespace RobotRaconteurSharp
 
         public async Task<object> FindObjRef(string path, string objecttype, CancellationToken cancel)
         {
+            ServiceStub cached = null;
+            string cached_type = null;
             lock (stubs)
             {
-                if (stubs.Keys.Contains(path))
+                if (stubs.TryGetValue(path, out cached))
                 {
-                    return stubs[path];
-
+                    stub_types.TryGetValue(path, out cached_type);
                 }
+            }
+            if (cached != null)
+            {
+                // A typed lookup must check the cached stub's type too, as a fresh lookup does
+                if (objecttype != null && cached_type != objecttype)
+                {
+                    VerifyObjectImplements(cached_type, objecttype);
+                }
+                return cached;
             }
 
             MessageEntry e = new MessageEntry(MessageEntryType.ObjectTypeName, "");
@@ -233,10 +245,17 @@ namespace RobotRaconteurSharp
                 if (!stubs.Keys.Contains(path))
                 {
                     stubs[path] = stub;
+                    stub_types[path] = objecttype2;
                     return stub;
                 }
                 else
                 {
+                    // Created concurrently: same type check as above
+                    stub_types.TryGetValue(path, out var other_type);
+                    if (objecttype != null && other_type != objecttype && other_type != objecttype2)
+                    {
+                        VerifyObjectImplements(other_type, objecttype);
+                    }
                     return stubs[path];
                 }
             }
@@ -506,6 +525,7 @@ namespace RobotRaconteurSharp
                                 stubs[path1].RRReleaseContext();
 
                                 stubs.Remove(path1);
+                                stub_types.Remove(path1);
                             }
                             catch { }
 
@@ -851,6 +871,7 @@ namespace RobotRaconteurSharp
 
                 ServiceStub stub = ServiceDef.CreateStub(type, ServiceName, this);
                 stubs.Add(ServiceName, stub);
+                stub_types[ServiceName] = type;
                 Task noop = PeriodicTask.Run(PeriodicCleanupTask, TimeSpan.FromSeconds(5), cancel_source.Token).IgnoreResult();
 
                 return stub;
@@ -890,6 +911,7 @@ namespace RobotRaconteurSharp
 
 
             stubs.Clear();
+            stub_types.Clear();
             m_Connected = false;
             node.DeleteEndpoint(this);
 

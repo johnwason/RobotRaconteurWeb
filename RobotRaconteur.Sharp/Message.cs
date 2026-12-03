@@ -2059,11 +2059,11 @@ namespace RobotRaconteurSharp
 
             if (!(Extended?.Length > 0))
             {
-                EntryFlags &= (byte)~MessageFlags.Extended;
+                EntryFlags &= (byte)~MessageEntryFlags.Extended;
             }
             else
             {
-                EntryFlags |= (byte)MessageFlags.Extended;
+                EntryFlags |= (byte)MessageEntryFlags.Extended;
             }
 
             EntrySize = ComputeSize4();
@@ -2112,7 +2112,7 @@ namespace RobotRaconteurSharp
                 w.WriteString8WithXLen(MetaData);
             }
 
-            if ((EntryFlags & (byte)MessageFlags.Extended) != 0)
+            if ((EntryFlags & (byte)MessageEntryFlags.Extended) != 0)
             {
                 w.WriteUintX((uint)Extended.Length);
                 if (Extended.Length > 0)

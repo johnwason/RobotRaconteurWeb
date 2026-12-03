@@ -1473,6 +1473,9 @@ namespace RobotRaconteurSharp
 
             }
 
+            // Wake GetDefaultClientWait: no client will connect any more
+            connect_waiter.NotifyAll(null);
+
             parent.SubscriptionClosed(this);
         }
 #pragma warning disable 1591
@@ -2089,7 +2092,16 @@ of pipes and wires can be managed automatically.
                 {
                     return o;
                 }
-                await waiter.Task.ConfigureAwait(false);
+                bool is_active;
+                lock (this)
+                {
+                    is_active = active;
+                }
+                // A closed subscription gets no more clients: throws like GetDefaultClient instead of waiting
+                if (is_active)
+                {
+                    await waiter.Task.ConfigureAwait(false);
+                }
                 return GetDefaultClient<T>();
             }
         }
@@ -2115,7 +2127,15 @@ of pipes and wires can be managed automatically.
                 {
                     return Tuple.Create(true, o);
                 }
-                await waiter.Task.ConfigureAwait(false);
+                bool is_active;
+                lock (this)
+                {
+                    is_active = active;
+                }
+                if (is_active)
+                {
+                    await waiter.Task.ConfigureAwait(false);
+                }
                 T client;
                 bool res = TryGetDefaultClient<T>(out client);
                 return Tuple.Create(res, client);
@@ -2549,8 +2569,14 @@ of pipes and wires can be managed automatically.
 
         public void Close()
         {
+            lock (this)
+            {
+                closed = true;
+            }
             this.cancel.Cancel();
             parent.WireSubscriptionClosed(this);
+            // Wake WaitInValueValid: no value will arrive any more
+            in_value_waiter.NotifyAll(null);
         }
 #pragma warning disable 1591
         public object GetInValueBase(out TimeSpec time, out object wire_connection)
@@ -2632,6 +2658,13 @@ of pipes and wires can be managed automatically.
             using (waiter)
             {
                 await waiter.Task.ConfigureAwait(false); ;
+                lock (this)
+                {
+                    if (closed && !in_value_valid)
+                    {
+                        return false;
+                    }
+                }
                 return (waiter.TaskCompleted);
             }
         }
@@ -3995,6 +4028,17 @@ an exception.
         {
             lock (this)
             {
+                // Check the names first: CreateSubscription starts the subscription, and one that cannot be added
+                // (duplicate name) would keep running where the manager cannot reach it
+                var names = new HashSet<string>(subscriptions.Keys);
+                foreach (var e in details)
+                {
+                    if (!names.Add(e.Name))
+                    {
+                        throw new ArgumentException("Subscription already exists: " + e.Name);
+                    }
+                }
+
                 foreach (var e in details)
                 {
                     var s = new ServiceSubscriptionManager_subscription()
@@ -4163,7 +4207,17 @@ an exception.
         [PublicApi]
         public bool IsConnected(string name)
         {
-            return GetSubscription(name)?.TryGetDefaultClient<object>(out var a) ?? false;
+            // An unknown name is not connected (as IsEnabled); GetSubscription throws for it
+            ServiceSubscription sub;
+            lock (this)
+            {
+                if (!subscriptions.TryGetValue(name, out var s))
+                {
+                    return false;
+                }
+                sub = s.sub;
+            }
+            return sub?.TryGetDefaultClient<object>(out var a) ?? false;
         }
 
         /**

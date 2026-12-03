@@ -1104,7 +1104,19 @@ namespace RobotRaconteurSharp
 
                             int index = (m.FindElement("index").CastData<int[]>())[0];
                             if (index == -1)
-                                index = (ep.Count == 0) ? 1 : (ep.Keys.Max() + 1);
+                            {
+                                int max = (ep.Count == 0) ? 0 : ep.Keys.Max();
+                                if (max < int.MaxValue)
+                                {
+                                    index = max + 1;
+                                }
+                                else
+                                {
+                                    // max + 1 wrapped to int.MinValue: take the lowest free index instead
+                                    index = 1;
+                                    while (ep.ContainsKey(index)) index++;
+                                }
+                            }
 
                             if (ep.Keys.Contains(index)) throw new Exception("Pipe endpoint index in use");
 
@@ -1325,7 +1337,13 @@ namespace RobotRaconteurSharp
                 {
                     if (ep.backlog.Count(x => x == pnum) == 0)
                     {
-                        ep.forward_backlog.Add(pnum);
+                        // An ack can arrive before SendPacket records its packet, so it is kept until then. Only
+                        // packets still being sent can be acked early; ignore the rest, or a client acking packets that
+                        // were never sent would grow forward_backlog without bound (as Core)
+                        if (ep.forward_backlog.Count < ep.active_sends.Count)
+                        {
+                            ep.forward_backlog.Add(pnum);
+                        }
                     }
                     else
                     {
@@ -1340,6 +1358,13 @@ namespace RobotRaconteurSharp
         <summary>
         Send packet to all connected pipe endpoint clients
         </summary>
+        <remarks>
+        The returned task completes when the packet has been sent to every client that is sent it. With the
+        default unlimited MaximumBacklog, one client that stops reading holds the task until its connection
+        closes, so a loop that awaits SendPacket for every packet stalls for all clients. Set MaximumBacklog
+        (clients over the backlog are skipped), or do not await each SendPacket in a loop that serves all
+        clients.
+        </remarks>
         <param name="packet">The packet to send</param>
         <param name="cancel">The cancellation token for the operation</param>
         */

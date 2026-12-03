@@ -35,6 +35,8 @@ namespace RobotRaconteurSharp
     {
         public uint LocalEndpoint { get { return m_LocalEndpoint; } }
         protected uint m_LocalEndpoint = 0;
+        // Set by the first ConnectClient on this connection (see ProcessMessage)
+        bool connect_client_claimed = false;
         public uint RemoteEndpoint { get { return m_RemoteEndpoint; } }
         protected uint m_RemoteEndpoint = 0;
 
@@ -449,10 +451,45 @@ namespace RobotRaconteurSharp
                     }
                 }
 
+                // A connection takes one client endpoint. SpecialRequest creates and registers the ServerEndpoint for
+                // a ConnectClient, so a second one must be refused before it runs: checking after the reply left the
+                // new endpoint registered until the endpoint inactivity timeout. Messages are processed concurrently,
+                // so the first ConnectClient claims the connection until its reply is known.
+                bool connect_request = mes.entries.Count == 1 && (mes.entries[0].EntryType == MessageEntryType.ConnectClient
+                    || mes.entries[0].EntryType == MessageEntryType.ConnectClientCombined);
+                if (connect_request)
+                {
+                    bool refuse;
+                    lock (this)
+                    {
+                        refuse = m_LocalEndpoint != 0 || connect_client_claimed;
+                        connect_client_claimed = true;
+                    }
+                    if (refuse)
+                    {
+                        Close();
+                        return;
+                    }
+                }
 
-
-
-                Message ret = await parent.SpecialRequest(mes).ConfigureAwait(false);
+                Message ret;
+                try
+                {
+                    ret = await parent.SpecialRequest(mes).ConfigureAwait(false);
+                }
+                catch
+                {
+                    if (connect_request)
+                    {
+                        lock (this) { connect_client_claimed = false; }
+                    }
+                    throw;
+                }
+                if (connect_request && (ret == null || ret.entries.Count == 0 || ret.entries[0].Error != MessageErrorType.None))
+                {
+                    // The connect failed (e.g. unknown service or bad credentials): the client may try again
+                    lock (this) { connect_client_claimed = false; }
+                }
                 if (ret != null)
                 {
                     try
@@ -702,10 +739,57 @@ namespace RobotRaconteurSharp
             return Task.FromResult(0);
         }
 
+        // Maximum number of messages waiting in send_queue (as Core)
+        const int MaxSendQueue = 16384;
+
+        // A reply to a protocol request (StreamOp, EndpointCheckCapability)
+        static bool IsProtocolReply(Message m)
+        {
+            if (m.entries.Count != 1) return false;
+            var t = m.entries[0].EntryType;
+            return t == MessageEntryType.StreamOpRet || t == MessageEntryType.EndpointCheckCapabilityRet;
+        }
+
         public virtual async Task SendMessage(Message m, CancellationToken cancel)
         {
 
             TaskCompletionSource<int> waiter = null;
+
+            bool protocol_violation = false;
+            lock (this)
+            {
+                if (!m_Connected) throw new ConnectionException("Transport connection closed");
+                if (sending)
+                {
+                    // A peer has at most one protocol request (StreamOp, EndpointCheckCapability) outstanding: it
+                    // waits for the reply before sending the next. If the reply to an earlier one has not even started
+                    // to be written, the peer sent another without reading, and each such request would queue one more
+                    // reply for as long as it keeps sending. Close the connection (as Core)
+                    if (IsProtocolReply(m))
+                    {
+                        foreach (var q in send_queue)
+                        {
+                            if (IsProtocolReply(q.Item2))
+                            {
+                                protocol_violation = true;
+                                break;
+                            }
+                        }
+                    }
+                    // Bound the queue so a peer that does not read cannot grow it without limit
+                    if (!protocol_violation && send_queue.Count >= MaxSendQueue)
+                    {
+                        RRLogFuncs.LogDebug("Send queue full, dropping message", node, RobotRaconteur_LogComponent.Transport, endpoint: LocalEndpoint);
+                        throw new ProtocolException("Transport send queue full");
+                    }
+                }
+            }
+            if (protocol_violation)
+            {
+                RRLogFuncs.LogDebug("Protocol request received while the reply to an earlier one is still queued, closing", node, RobotRaconteur_LogComponent.Transport, endpoint: LocalEndpoint);
+                Close();
+                throw new ProtocolException("Protocol request received before the previous reply was read");
+            }
 
             lock (this)
             {
@@ -1258,6 +1342,20 @@ namespace RobotRaconteurSharp
                         {
                             lock (this)
                             {
+                                // Check the target node, and that a connection that was already created stays with
+                                // its client, before applying anything: a rejected CreateConnection used to switch the
+                                // connection to message version 4 anyway, and a repeat on a live connection replaced
+                                // its remote NodeID (as Core)
+                                bool name_ok = header.ReceiverNodeName == "" || header.ReceiverNodeName == node.NodeName;
+                                bool for_node = (header.ReceiverNodeID.IsAnyNode || header.ReceiverNodeID == node.NodeID) && name_ok;
+                                bool same_client = m_RemoteNodeID.IsAnyNode || m_RemoteNodeID == header.SenderNodeID;
+                                if (!for_node || !same_client)
+                                {
+                                    mmret.Error = MessageErrorType.NodeNotFound;
+                                    mmret.AddElement("errorname", "RobotRaconteur.NodeNotFound");
+                                    mmret.AddElement("errorstring", "Node not found");
+                                    return Task.FromResult(mmret);
+                                }
 
                                 if (request.TryFindElement("capabilities", out var elem_caps))
                                 {
@@ -1309,28 +1407,9 @@ namespace RobotRaconteurSharp
                                     mmret.AddElement("capabilities", ret_caps.ToArray());
                                 }
 
-                                if (header.ReceiverNodeID.IsAnyNode && (header.ReceiverNodeName == "" || header.ReceiverNodeName == node.NodeName))
-                                {
-                                    m_RemoteNodeID = header.SenderNodeID;
-                                    return Task.FromResult(mmret);
-                                }
-
-                                if (header.ReceiverNodeID == node.NodeID)
-                                {
-                                    if (header.ReceiverNodeName == "" || header.ReceiverNodeName == node.NodeName)
-                                    {
-                                        m_RemoteNodeID = header.SenderNodeID;
-                                        return Task.FromResult(mmret);
-                                    }
-                                }
-
+                                m_RemoteNodeID = header.SenderNodeID;
+                                return Task.FromResult(mmret);
                             }
-
-                            mmret.Error = MessageErrorType.NodeNotFound;
-                            mmret.AddElement("errorname", "RobotRaconteur.NodeNotFound");
-                            mmret.AddElement("errorstring", "Node not found");
-
-                            break;
                         }
 
 

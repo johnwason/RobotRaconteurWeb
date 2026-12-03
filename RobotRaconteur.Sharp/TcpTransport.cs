@@ -414,8 +414,12 @@ namespace RobotRaconteurSharp
 
             int count = 0;
 
-            foreach (IPEndPoint e in listener_endpoints)
+            // Port 0: the first listener picks the port, and the second family listens on the same port (each got its own
+            // ephemeral port before)
+            int bound_port = m_Port;
+            foreach (IPEndPoint e0 in listener_endpoints)
             {
+                IPEndPoint e = (bound_port != 0 && e0.Port == 0) ? new IPEndPoint(e0.Address, bound_port) : e0;
                 try
                 {
                     TcpListener listen = new TcpListener(e);
@@ -435,6 +439,10 @@ namespace RobotRaconteurSharp
                     }
                     listen.Start();
                     listeners.Add(listen);
+                    if (bound_port == 0)
+                    {
+                        bound_port = ((IPEndPoint)listen.LocalEndpoint).Port;
+                    }
 
                     listen.BeginAcceptTcpClient(ClientConnected, listen);
                     count++;
@@ -816,7 +824,8 @@ namespace RobotRaconteurSharp
                 //Ug, we have an invalid request. Assume it is HTTP and send a generic 404 error response.
 
                 var stream2 = tcpc.GetStream();
-                string response2 = "HTTP/1.1 404 File Not Found\r\n";
+                // The blank line ends the response header
+                string response2 = "HTTP/1.1 404 File Not Found\r\n\r\n";
 
                 var bresponse2 = UTF8Encoding.UTF8.GetBytes(response2);
                 await stream2.WriteAsync(bresponse2, 0, bresponse2.Length).ConfigureAwait(false);
@@ -1856,7 +1865,17 @@ namespace RobotRaconteurSharp
                     ClientWebSocket socket1 = new ClientWebSocket();
                     socket1.Options.AddSubProtocol("robotraconteur.robotraconteur.com");
 
-                    await socket1.ConnectAsync(u2, cancel).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                    try
+                    {
+                        await socket1.ConnectAsync(u2, cancel).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        // As below: abort the connect so its socket does not stay open
+                        socket1.Abort();
+                        socket1.Dispose();
+                        throw;
+                    }
 
                     websocket = socket1;
 
@@ -1982,7 +2001,18 @@ namespace RobotRaconteurSharp
 
                 ClientWebSocket socket1 = new ClientWebSocket();
                 socket1.Options.AddSubProtocol("robotraconteur.robotraconteur.com");
-                await socket1.ConnectAsync(u2, cancel).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                try
+                {
+                    await socket1.ConnectAsync(u2, cancel).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+                }
+                catch
+                {
+                    // The timeout only stops waiting: abort the connect, or the socket stays open (and the upgrade or
+                    // TLS handshake pending) until the peer closes it, one socket per attempt
+                    socket1.Abort();
+                    socket1.Dispose();
+                    throw;
+                }
 
                 websocket = socket1;
 

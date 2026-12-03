@@ -203,32 +203,43 @@ namespace RobotRaconteurSharp
                 }
                 else
                 {
-                    RunOne().IgnoreResult();
+                    RunOne(cancel).IgnoreResult();
                 }
 
             }
         }
 
-        private async Task RunOne()
+        // c is the CancellationTokenSource of the Start() that began this run. The cancel field may belong to a later
+        // Start() by the time the delay ends: reading it made a run that was stopped fire early, cancel the restarted
+        // timer, and then dereference null
+        private async Task RunOne(CancellationTokenSource c)
         {
-            await Task.Delay(Period).ConfigureAwait(false);
-
-            if (!cancel.IsCancellationRequested)
+            try
             {
-                lock (this)
+                await Task.Delay(Period, c.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            lock (this)
+            {
+                if (c.IsCancellationRequested || !ReferenceEquals(cancel, c))
                 {
-                    cancel.Cancel();
-                    cancel = null;
-                    var e = new TimerEvent
-                    {
-                        stopped = IsRunning,
-                        last_expected = this.last_time,
-                        last_real = this.actual_last_time,
-                        current_expected = last_time + TimeSpan.FromMilliseconds(Period),
-                        current_real = node.UtcNow
-                    };
-                    handler(e);
+                    return;
                 }
+                cancel.Cancel();
+                cancel = null;
+                var e = new TimerEvent
+                {
+                    stopped = IsRunning,
+                    last_expected = this.last_time,
+                    last_real = this.actual_last_time,
+                    current_expected = last_time + TimeSpan.FromMilliseconds(Period),
+                    current_real = node.UtcNow
+                };
+                handler(e);
             }
         }
 
@@ -307,8 +318,18 @@ namespace RobotRaconteurSharp
             }
 
             this.period = (double)(1000.0 / frequency);
-            last_time = this.node.UtcNow;
             start_time = this.node.UtcNow;
+            last_time = start_time;
+            watch.Start();
+        }
+
+        // The deadlines are kept on a monotonic clock (start time plus elapsed time). With the wall clock a forward
+        // clock step made Sleep return at once until the rate caught up (a busy loop), and a backward step stalled it
+        readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
+
+        DateTime Now()
+        {
+            return start_time + watch.Elapsed;
         }
 
         public async Task Sleep()
@@ -317,7 +338,7 @@ namespace RobotRaconteurSharp
             try
             {
                 // Do not wait when late: Task.Delay(-1) would wait forever
-                int delay = (int)(p2 - node.UtcNow).TotalMilliseconds;
+                int delay = (int)(p2 - Now()).TotalMilliseconds;
                 if (delay > 0)
                 {
                     await Task.Delay(delay).ConfigureAwait(false);
