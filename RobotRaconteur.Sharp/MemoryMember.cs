@@ -1009,26 +1009,21 @@ namespace RobotRaconteurSharp
                     }
                     else
                     {
-                        current_pos[split_dim + 1]++;
-                        if (current_pos[split_dim + 1] >= count[split_dim + 1])
+                        // Advance the dimensions above the split dimension, carrying into the next dimension (as
+                        // Core). Resetting current_pos[split_dim + 1] before the carry test lost the carry, so a
+                        // transfer with two or more dimensions above the split dimension never finished
+                        int j = split_dim + 1;
+                        current_pos[j]++;
+                        while (current_pos[j] >= count[j])
                         {
-                            if (split_dim + 1 == count.Length - 1)
+                            if (j == count.Length - 1)
                             {
                                 done = true;
+                                break;
                             }
-                            else
-                            {
-                                current_pos[split_dim + 1] = 0;
-                                for (int j = split_dim + 2; j < count.Length; j++)
-                                {
-                                    if (current_pos[j - 1] >= count[j - 1])
-                                    {
-                                        current_pos[j]++;
-                                    }
-                                }
-                                if (current_pos[count.Length - 1] >= count[count.Length - 1])
-                                    done = true;
-                            }
+                            current_pos[j] = 0;
+                            j++;
+                            current_pos[j]++;
                         }
                     }
                 }
@@ -1116,26 +1111,21 @@ namespace RobotRaconteurSharp
                     }
                     else
                     {
-                        current_pos[split_dim + 1]++;
-                        if (current_pos[split_dim + 1] >= count[split_dim + 1])
+                        // Advance the dimensions above the split dimension, carrying into the next dimension (as
+                        // Core). Resetting current_pos[split_dim + 1] before the carry test lost the carry, so a
+                        // transfer with two or more dimensions above the split dimension never finished
+                        int j = split_dim + 1;
+                        current_pos[j]++;
+                        while (current_pos[j] >= count[j])
                         {
-                            if (split_dim + 1 == (count.Length - 1))
+                            if (j == count.Length - 1)
                             {
                                 done = true;
+                                break;
                             }
-                            else
-                            {
-                                current_pos[split_dim + 1] = 0;
-                                for (int j = split_dim + 2; j < count.Length; j++)
-                                {
-                                    if (current_pos[j - 1] >= count[j - 1])
-                                    {
-                                        current_pos[j]++;
-                                    }
-                                }
-                                if (current_pos[count.LongLength - 1] >= count[count.LongLength - 1])
-                                    done = true;
-                            }
+                            current_pos[j] = 0;
+                            j++;
+                            current_pos[j]++;
                         }
                     }
                 }

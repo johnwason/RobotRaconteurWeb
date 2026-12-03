@@ -236,6 +236,7 @@ namespace RobotRaconteurTest
                         DiscoveryAnnounceValidationTests.RunTestAnnounceValidation();
                         DiscoveryAnnounceValidationTests.RunTestAnnounceLoopbackSender();
                         await MemoryMaxTransferSizeTests.RunTestMaxTransferSizeTooSmall();
+                        await MultiDimMemorySplitCarryTest.RunTestSplitAboveTwoDims();
                         await ServiceLockSessionTests.RunTestReleaseClientLockOtherSession();
                         await ServiceLockAsyncTests.RunTestLockAfterAsyncGetter();
                         await MemoryReplyTest.TestMemoryWriteReplyType();
@@ -578,6 +579,12 @@ namespace RobotRaconteurTest
                 case "tcpportzero":
                     {
                         TcpPortZeroTest.TestPortZeroSamePort();
+                        break;
+                    }
+                // cSpell: ignore multidimsplitcarry
+                case "multidimsplitcarry":
+                    {
+                        await MultiDimMemorySplitCarryTest.RunTestSplitAboveTwoDims();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
