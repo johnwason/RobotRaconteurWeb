@@ -191,6 +191,7 @@ namespace RobotRaconteurTest
                         TimeSpecCompareTests.RunTestTimeSpecCompare();
                         await WallTimerEventTests.RunTestWallTimerEvents();
                         await OneshotTimerRestartTest.TestOneshotStopStart();
+                        await PeriodicTimerExceptionTest.TestPeriodicTimerSurvivesHandlerException();
                         await WallRateSleepTests.RunTestWallRateLateSleep();
                         await PulledServiceTypesTest.TestPulledServiceTypesDefinitionText();
 
@@ -623,6 +624,12 @@ namespace RobotRaconteurTest
                 case "randomstring":
                     {
                         RandomStringTests.RunTestRandomStringUsesWholeAlphabet();
+                        break;
+                    }
+                // cSpell: ignore periodictimerexception
+                case "periodictimerexception":
+                    {
+                        await PeriodicTimerExceptionTest.TestPeriodicTimerSurvivesHandlerException();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout

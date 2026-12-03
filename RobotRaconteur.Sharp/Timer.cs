@@ -260,7 +260,16 @@ namespace RobotRaconteurSharp
                 this.last_time = e.current_expected;
                 this.actual_last_time = e.current_real;
             }
-            handler(e);
+            // As Core (node HandleException): an exception from the handler is logged. Thrown out of the
+            // PeriodicTask action, it ended the timer while IsRunning stayed true
+            try
+            {
+                handler(e);
+            }
+            catch (Exception ex)
+            {
+                RRLogFuncs.LogError(string.Format("Uncaught exception in timer handler: {0}", ex.Message), node, RobotRaconteur_LogComponent.Default);
+            }
         }
 
         public void Stop()
