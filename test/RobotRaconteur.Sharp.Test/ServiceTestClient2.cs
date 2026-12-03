@@ -151,6 +151,9 @@ namespace RobotRaconteurTest
             var g = await r.gen_func1();
             var res = await g.NextAll();
             RRWebTest.WriteLine(string.Join(", ", res.Select(x => x.ToString())));
+            // gen_func1 yields 0..15: NextAll must return all of them, not only the first
+            RRAssert.AreEqual(res.Length, 16);
+            for (int i = 0; i < 16; i++) RRAssert.AreEqual(res[i], (double)i);
 
             var g2 = await r.gen_func1();
             await g2.Next();

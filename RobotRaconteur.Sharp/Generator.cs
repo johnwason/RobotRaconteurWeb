@@ -363,7 +363,11 @@ namespace RobotRaconteurSharp
             var ret = new List<ReturnType>();
             try
             {
-                ret.Add(await Next(cancel).ConfigureAwait(false));
+                // Advance until StopIteration: without the loop only the first value was returned
+                while (true)
+                {
+                    ret.Add(await Next(cancel).ConfigureAwait(false));
+                }
             }
             catch (StopIterationException) { }
             return ret.ToArray();
