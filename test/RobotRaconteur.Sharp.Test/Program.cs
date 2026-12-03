@@ -141,6 +141,7 @@ namespace RobotRaconteurTest
                         await ConnectClientOnceTest.RunTestConnectClientOnce();
                         TcpPortZeroTest.TestPortZeroSamePort();
                         await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
+                        await WebSocketConnectTimeoutTest.TestBrowserWebSocketConnectTimeoutClosesSocket();
                         await Http404ResponseTest.TestHttp404HasBlankLine();
                         await EndpointRemovedOnCloseTest.RunTestEndpointRemovedOnClose();
                         await TestServiceBroadcastMonitorTest.RunTestServiceBroadcastMonitorTest();
@@ -613,6 +614,7 @@ namespace RobotRaconteurTest
                 case "wsconnecttimeout":
                     {
                         await WebSocketConnectTimeoutTest.TestWebSocketConnectTimeoutClosesSocket();
+                        await WebSocketConnectTimeoutTest.TestBrowserWebSocketConnectTimeoutClosesSocket();
                         break;
                     }
                 case "nodedirtruncate":

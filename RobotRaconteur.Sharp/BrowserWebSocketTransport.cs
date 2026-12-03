@@ -304,7 +304,18 @@ namespace RobotRaconteurSharp
 
             ClientWebSocket socket1 = new ClientWebSocket();
             socket1.Options.AddSubProtocol("robotraconteur.robotraconteur.com");
-            await socket1.ConnectAsync(u2, cancel).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+            try
+            {
+                await socket1.ConnectAsync(u2, cancel).AwaitWithTimeout(parenttransport.DefaultConnectTimeout).ConfigureAwait(false);
+            }
+            catch
+            {
+                // As TcpTransport: the timeout only stops waiting. Abort the connect, or the socket stays open (and the
+                // upgrade pending) until the peer closes it, one socket per attempt
+                socket1.Abort();
+                socket1.Dispose();
+                throw;
+            }
 
             websocket = socket1;
 
