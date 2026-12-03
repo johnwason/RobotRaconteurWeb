@@ -903,7 +903,12 @@ namespace RobotRaconteurSharp
                         {
                             index = Int32.Parse(me.ElementName);
                         }
-                        DispatchPacketAck(me, pipeendpoints[index]);
+                        PipeEndpoint pe1;
+                        lock (this)
+                        {
+                            pe1 = pipeendpoints[index];
+                        }
+                        DispatchPacketAck(me, pe1);
                     }
                 }
                 catch { }
@@ -1078,7 +1083,7 @@ namespace RobotRaconteurSharp
                         {
                             pe1 = pipeendpoints[e.LocalEndpoint][index];
                         }
-                        DispatchPacketAck(me, pipeendpoints[e.LocalEndpoint][index]);
+                        DispatchPacketAck(me, pe1);
                     }
                 }
                 catch { }
