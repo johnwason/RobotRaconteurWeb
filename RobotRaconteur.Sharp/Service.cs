@@ -583,7 +583,7 @@ namespace RobotRaconteurSharp
         protected void SetSecurityPolicy(ServiceSecurityPolicy policy)
         {
             user_authenticator = policy.Authenticator;
-            security_policies = policy.Policies;
+            security_policies = policy.Policies ?? new Dictionary<string, string>();
 
             if (security_policies.Keys.Contains("requirevaliduser"))
             {
