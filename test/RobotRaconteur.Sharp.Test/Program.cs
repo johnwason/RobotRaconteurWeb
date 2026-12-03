@@ -179,6 +179,7 @@ namespace RobotRaconteurTest
                         await PullServiceDefsCycleTest.TestPullServiceDefinitionImportCycle();
 
                         CommandLineConfigParserTests.RunTestCommandLineOptions();
+                        NodeSetupTcpPortRangeTest.TestTcpPortOutOfRange();
                         await TransportListenerLeakTest.TestTransportListenerRemoved();
 
                         NodeDirectoriesNodeIdStoreTests.RunTestOversizedNameFileReplaced();
@@ -532,6 +533,11 @@ namespace RobotRaconteurTest
                 case "robdefcontinuation":
                     {
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
+                        break;
+                    }
+                case "nodesetupportrange":
+                    {
+                        NodeSetupTcpPortRangeTest.TestTcpPortOutOfRange();
                         break;
                     }
                 case "subupdatefilter":

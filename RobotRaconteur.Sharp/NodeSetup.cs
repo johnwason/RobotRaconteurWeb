@@ -868,7 +868,13 @@ namespace RobotRaconteurSharp
 
             string nodeName = config.GetOptionOrDefaultAsString("nodename");
             string nodeId = config.GetOptionOrDefaultAsString("nodeid", "");
-            ushort tcpPort = (ushort)config.GetOptionOrDefaultAsInt("tcp-port");
+            int tcpPortOption = config.GetOptionOrDefaultAsInt("tcp-port");
+            // An unchecked cast turned 70000 into port 4464 and -1 into 65535
+            if (tcpPortOption < 0 || tcpPortOption > 65535)
+            {
+                throw new ArgumentException("Invalid TCP port " + tcpPortOption + ", must be between 0 and 65535");
+            }
+            ushort tcpPort = (ushort)tcpPortOption;
 
             //LogInfo($"Setting up RobotRaconteurNode version {node.GetRobotRaconteurVersion()} with NodeName: \"{nodeName}\" TCP port: {tcpPort}");
             LogInfo($"Setting up RobotRaconteurNode with NodeName: \"{nodeName}\" TCP port: {tcpPort}");
