@@ -188,7 +188,7 @@ namespace RobotRaconteurSharp
                         throw new InvalidOperationException("Invalid node name");
                     }
 
-                    LogInfo(string.Format("RobotRaconteurNode NodeName configured with {0}", m_NodeName), this, component: RobotRaconteur_LogComponent.Node);
+                    LogInfo(string.Format("RobotRaconteurNode NodeName configured with {0}", value), this, component: RobotRaconteur_LogComponent.Node);
 
                     m_NodeName = value;
 
