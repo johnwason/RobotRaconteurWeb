@@ -450,7 +450,9 @@ namespace RobotRaconteurSharp
                 }
                 else
                 {
-                    var socket_path1 = LocalTransportUtil.GetTransportPublicSearchPath(node_dirs);
+                    // The per-user directory under the public search path, as Core: clients search
+                    // <search path>/<user>/by-nodeid, not the search path itself
+                    var socket_path1 = LocalTransportUtil.GetTransportPublicSocketPath(node_dirs);
                     if (socket_path1 == null) throw new SystemResourceException("Computer not initialized for public node server");
                     socket_path = socket_path1;
                 }

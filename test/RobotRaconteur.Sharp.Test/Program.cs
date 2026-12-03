@@ -135,6 +135,7 @@ namespace RobotRaconteurTest
                         await ServiceTests.RunTcpWebSocketLoopback();
                         await TlsTests.RunTlsTests();
                         await ServiceTests.RunLocalLoopback();
+                        await LocalPublicServerTests.RunTestPublicServerFound();
 
                         await AttributesTest.RunAttributesTest();
                         await SpecialRequestSingleEntryTest.RunTestSpecialRequestSingleEntry();
@@ -630,6 +631,12 @@ namespace RobotRaconteurTest
                 case "periodictimerexception":
                     {
                         await PeriodicTimerExceptionTest.TestPeriodicTimerSurvivesHandlerException();
+                        break;
+                    }
+                // cSpell: ignore localpublic
+                case "localpublic":
+                    {
+                        await LocalPublicServerTests.RunTestPublicServerFound();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
