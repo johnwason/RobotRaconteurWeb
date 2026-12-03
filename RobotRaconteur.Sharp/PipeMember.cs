@@ -1325,7 +1325,13 @@ namespace RobotRaconteurSharp
                 {
                     if (ep.backlog.Count(x => x == pnum) == 0)
                     {
-                        ep.forward_backlog.Add(pnum);
+                        // An ack can arrive before SendPacket records its packet, so it is kept until then. Only
+                        // packets still being sent can be acked early; ignore the rest, or a client acking packets that
+                        // were never sent would grow forward_backlog without bound (as Core)
+                        if (ep.forward_backlog.Count < ep.active_sends.Count)
+                        {
+                            ep.forward_backlog.Add(pnum);
+                        }
                     }
                     else
                     {

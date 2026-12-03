@@ -181,6 +181,7 @@ namespace RobotRaconteurTest
                         NodeDirectoriesNodeIdStoreTests.RunTestOversizedNameFileReplaced();
                         NodeDirectoriesNameFdTests.RunTestNameFileClosedAfterStart();
                         await GeneratorCleanupTest.TestGeneratorCleanup();
+                        PipeBroadcasterAckTest.TestBogusAcksIgnored();
 
                         NodeDirectoriesLockTests.RunTestNodeNameLockInUse();
                         NodeDirectoriesPrefixTests.RunTestSystemPrefix();
@@ -490,6 +491,11 @@ namespace RobotRaconteurTest
                 case "protocolreplyqueue":
                     {
                         await ProtocolReplyQueueTest.RunTestProtocolReplyOneAtATime();
+                        break;
+                    }
+                case "broadcasteracks":
+                    {
+                        PipeBroadcasterAckTest.TestBogusAcksIgnored();
                         break;
                     }
                 case "subupdatefilter":
