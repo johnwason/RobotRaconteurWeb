@@ -132,6 +132,7 @@ namespace RobotRaconteurTest
                         RobDefConstantStructTests.RunTestConstantStructChain();
                         await ServiceTests.RunIntraLoopback();
                         await ServiceTests.RunTcpLoopback();
+                        NodeSetupLocalPublicTest.RunTestLocalServerPublicFlag();
                         await ServiceTests.RunTcpWebSocketLoopback();
                         await TlsTests.RunTlsTests();
                         await ServiceTests.RunLocalLoopback();
@@ -637,6 +638,12 @@ namespace RobotRaconteurTest
                 case "localpublic":
                     {
                         await LocalPublicServerTests.RunTestPublicServerFound();
+                        break;
+                    }
+                // cSpell: ignore nodesetuplocalpublic
+                case "nodesetuplocalpublic":
+                    {
+                        NodeSetupLocalPublicTest.RunTestLocalServerPublicFlag();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout

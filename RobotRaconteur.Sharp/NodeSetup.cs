@@ -957,12 +957,12 @@ namespace RobotRaconteurSharp
 
                 if (config.GetOptionOrDefaultAsBool("local-start-server"))
                 {
-                    //bool publicServer = config.GetOptionOrDefaultAsBool("local-server-public");
+                    // As Core: the local-server-public option (LocalTransportServerPublic flag) makes the server public
+                    bool publicServer = config.GetOptionOrDefaultAsBool("local-server-public");
 
                     if (!string.IsNullOrEmpty(nodeName))
                     {
-                        //local_transport.StartServerAsNodeName(nodeName, publicServer);
-                        local_transport.StartServerAsNodeName(nodeName);
+                        local_transport.StartServerAsNodeName(nodeName, publicServer);
                         nodeNameSet = true;
                         nodeIdSet = true;
                     }
