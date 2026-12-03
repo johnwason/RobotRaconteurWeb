@@ -170,6 +170,7 @@ namespace RobotRaconteurTest
                         SubscriptionManagerInitDuplicateTest.TestInitDuplicateName();
                         SubscriptionManagerIsConnectedTest.TestIsConnectedUnknownName();
                         await WireSubscriptionCloseWaitTest.TestCloseWakesWaitInValueValid();
+                        await PipeSubscriptionCloseWaitTest.TestCloseEndsTryReceivePacketWait();
                         await SubscriptionCloseWaitTest.TestCloseWakesGetDefaultClientWait();
 
                         RobotRaconteurSubTest.IdentifierFullMatchTest.TestIdentifierFullMatch();
@@ -640,6 +641,7 @@ namespace RobotRaconteurTest
                 case "wiresubclosewait":
                     {
                         await WireSubscriptionCloseWaitTest.TestCloseWakesWaitInValueValid();
+                        await PipeSubscriptionCloseWaitTest.TestCloseEndsTryReceivePacketWait();
                         break;
                     }
                 case "subclosewait":

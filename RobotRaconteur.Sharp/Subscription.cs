@@ -3097,8 +3097,14 @@ an exception.
 
         public void Close()
         {
+            // Mark closed (as Core and WireSubscriptionBase.Close): TryReceivePacketWait checks it
+            lock (this)
+            {
+                closed = true;
+            }
             this.cancel.Cancel();
             parent.PipeSubscriptionClosed(this);
+            recv_packets_waiter.NotifyAll(false);
         }
 #pragma warning disable 1591
         internal protected object ReceivePacketBase()
@@ -3156,7 +3162,14 @@ an exception.
             waiter = recv_packets_waiter.CreateWaiterTask(timeout, cancel.Token);
             using (waiter)
             {
-                await waiter.Task.ConfigureAwait(false);
+                try
+                {
+                    await waiter.Task.ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    // The subscription was closed while waiting: return false below, as Core, instead of throwing
+                }
             }
 
             lock (this)
