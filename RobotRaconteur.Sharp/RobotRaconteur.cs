@@ -2483,22 +2483,27 @@ namespace RobotRaconteurSharp
         [PublicApi]
         public static string SelectRemoteNodeURL(string[] urls)
         {
+            // Same order as Core and the list above: secure before plain, loopback before link-local before any
             var url_order = new string[] {
+                "rr+intra://",
                 "rr+local://",
                 "rr+pci://",
                 "rr+usb://",
-                "rr+tcp://127.0.0.1",
-                "tcp://127.0.0.1",
-                "rr+tcp://[::1]",
-                "tcp://[::1]",
-                "rr+tcp://localhost",
-                "tcp://localhost",
+                "rrs+tcp://127.0.0.1",
+                "rrs+tcp://[::1]",
+                "rrs+tcp://localhost",
                 "rrs+tcp://[fe80",
                 "rrs+wss://[fe80",
                 "rrs+ws://[fe80",
                 "rrs+tcp://",
                 "rrs+wss://",
                 "rrs+ws://",
+                "rr+tcp://127.0.0.1",
+                "tcp://127.0.0.1",
+                "rr+tcp://[::1]",
+                "tcp://[::1]",
+                "rr+tcp://localhost",
+                "tcp://localhost",
                 "rr+tcp://[fe80",
                 "rr+wss://[fe80",
                 "rr+ws://[fe80",

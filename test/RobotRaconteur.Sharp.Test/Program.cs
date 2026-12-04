@@ -124,6 +124,7 @@ namespace RobotRaconteurTest
                         RobDefTypeWalkTests.RunTestTypeWalks();
                         RobDefCommaListTests.RunTestMemberCommaLists();
                         RobDefUniqueNamesTests.RunTestUniqueNames();
+                        SelectRemoteNodeURLTest.RunTestSelectRemoteNodeURLOrder();
                         NodeIDParseNoDashesTests.RunTestNodeIDParseNoDashes();
                         NodeNameLogTest.RunTestNodeNameLogged();
                         NodeSetupLogRecordTest.RunTestNodeSetupLogsToNode();
@@ -716,6 +717,12 @@ namespace RobotRaconteurTest
                 case "localserverasnodeid":
                     {
                         await LocalServerAsNodeIDTest.RunTestLocalServerAsNodeID();
+                        break;
+                    }
+                // cSpell: ignore selectremotenodeurl
+                case "selectremotenodeurl":
+                    {
+                        SelectRemoteNodeURLTest.RunTestSelectRemoteNodeURLOrder();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
