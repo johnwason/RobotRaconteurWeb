@@ -39,7 +39,8 @@ namespace RobotRaconteurSharp.Test
                 t.StartServerAsNodeName("local_perm_" + dirname, public_);
                 var socks = Directory.GetFiles(root, "*.sock", SearchOption.AllDirectories);
                 RRAssert.AreEqual(socks.Length, 1);
-                return File.GetUnixFileMode(socks[0]);
+                // The callers skip Windows; OperatingSystem.IsWindows() is the guard the platform analyzer recognizes
+                return OperatingSystem.IsWindows() ? 0 : File.GetUnixFileMode(socks[0]);
             }
             finally
             {
