@@ -132,6 +132,7 @@ namespace RobotRaconteurTest
                         RobDefModifierWarningsTests.RunTestModifierWarnings();
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
                         RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
+                        await LocalServerAsNodeIDTest.RunTestLocalServerAsNodeID();
                         RobDefConstantStructTests.RunTestConstantStructChain();
                         LocalSocketPermissionsTest.RunTestLocalSocketPermissions();
                         await MemoryGetLengthCancelTests.RunTestGetLengthCancel();
@@ -709,6 +710,12 @@ namespace RobotRaconteurTest
                 case "discoveryrequestfollowup":
                     {
                         await DiscoveryRequestFollowupTest.TestDiscoveryRequestFollowup();
+                        break;
+                    }
+                // cSpell: ignore localserverasnodeid
+                case "localserverasnodeid":
+                    {
+                        await LocalServerAsNodeIDTest.RunTestLocalServerAsNodeID();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout

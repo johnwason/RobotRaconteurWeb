@@ -398,6 +398,12 @@ namespace RobotRaconteurSharp
         [PublicApi]
         public void StartServerAsNodeName(string name, bool public_ = false)
         {
+            StartServer(name, null, public_);
+        }
+
+        // Starts the server as name (NodeID from the nodeids settings), or as nodeid with no NodeName if name is null
+        private void StartServer(string name, NodeID nodeid_arg, bool public_)
+        {
             lock (this)
             {
                 if (serverstarted) throw new InvalidOperationException("Server already started");
@@ -407,7 +413,22 @@ namespace RobotRaconteurSharp
             if (!IsLocalTransportSupported)
             {
                 RRLogFuncs.LogWarning("local transport not supported on this operating system", node, RobotRaconteur_LogComponent.Transport);
-                StartClientAsNodeName(name);
+                if (name != null)
+                {
+                    StartClientAsNodeName(name);
+                }
+                else
+                {
+                    try
+                    {
+                        node.NodeID = nodeid_arg;
+                    }
+                    catch (Exception)
+                    {
+                        if (node.NodeID != nodeid_arg)
+                            throw;
+                    }
+                }
                 return;
             }
 
@@ -429,15 +450,19 @@ namespace RobotRaconteurSharp
             try
             {
 
-                nodename_lock = LocalTransportNodeLock<string>.Lock(name);
-                if (nodename_lock == null)
+                NodeID nodeid = nodeid_arg;
+                if (name != null)
                 {
-                    throw new NodeNameAlreadyInUse();
+                    nodename_lock = LocalTransportNodeLock<string>.Lock(name);
+                    if (nodename_lock == null)
+                    {
+                        throw new NodeNameAlreadyInUse();
+                    }
+
+                    nodeid1 = NodeDirectoriesUtil.GetUuidForNameAndLock(node_dirs, name, new string[] { "nodeids" }, node);
+
+                    nodeid = nodeid1.uuid;
                 }
-
-                nodeid1 = NodeDirectoriesUtil.GetUuidForNameAndLock(node_dirs, name, new string[] { "nodeids" }, node);
-
-                NodeID nodeid = nodeid1.uuid;
 
                 if (nodeid.IsAnyNode) throw new InvalidOperationException("Could not initialize LocalTransport server: Invalid NodeID in settings file");
 
@@ -518,19 +543,22 @@ namespace RobotRaconteurSharp
 
                 string pid_id_fname = Path.Combine(socket_path, "by-nodeid", nodeid.ToString("D") + ".pid");
                 string info_id_fname = Path.Combine(socket_path, "by-nodeid", nodeid.ToString("D") + ".info");
-                string pid_name_fname = Path.Combine(socket_path, "by-nodename", name + ".pid");
-                string info_name_fname = Path.Combine(socket_path, "by-nodename", name + ".info");
 
                 var info = new Dictionary<string, string>();
-                info.Add("nodename", name);
+                info.Add("nodename", name ?? node.NodeName);
                 info.Add("nodeid", nodeid.ToString());
                 info.Add("socket", pipename);
                 info.Add("ServiceStateNonce", node.ServiceStateNonce ?? "");
 
                 h_pid_id_s = NodeDirectoriesUtil.CreatePidFile(pid_id_fname, false);
-                h_pid_name_s = NodeDirectoriesUtil.CreatePidFile(pid_name_fname, true);
                 h_info_id_s = NodeDirectoriesUtil.CreateInfoFile(info_id_fname, info, false);
-                h_info_name_s = NodeDirectoriesUtil.CreateInfoFile(info_name_fname, info, true);
+                if (name != null)
+                {
+                    string pid_name_fname = Path.Combine(socket_path, "by-nodename", name + ".pid");
+                    string info_name_fname = Path.Combine(socket_path, "by-nodename", name + ".info");
+                    h_pid_name_s = NodeDirectoriesUtil.CreatePidFile(pid_name_fname, true);
+                    h_info_name_s = NodeDirectoriesUtil.CreateInfoFile(info_name_fname, info, true);
+                }
 
                 try
                 {
@@ -542,20 +570,23 @@ namespace RobotRaconteurSharp
                         throw;
                 }
 
-                try
+                if (name != null)
                 {
-                    node.NodeName = name;
-                }
-                catch (Exception)
-                {
-                    if (node.NodeName != name)
-                        throw;
+                    try
+                    {
+                        node.NodeName = name;
+                    }
+                    catch (Exception)
+                    {
+                        if (node.NodeName != name)
+                            throw;
+                    }
                 }
 
                 DoListen(socket, pipename, ep).IgnoreResult();
 
                 fds.nodename_lock = nodename_lock;
-                fds.h_nodename_s = nodeid1.fd;
+                fds.h_nodename_s = nodeid1?.fd;
                 fds.nodeid_lock = nodeid_lock;
                 fds.h_pid_id_s = h_pid_id_s;
                 fds.h_pid_name_s = h_pid_name_s;
@@ -621,15 +652,29 @@ namespace RobotRaconteurSharp
         [PublicApi]
         public void StartServerAsNodeID(NodeID nodeid)
         {
-            lock (this)
-            {
-                if (serverstarted) throw new InvalidOperationException("Server already started");
-                serverstarted = true;
-            }
-            if (nodeid.IsAnyNode) throw new InvalidOperationException("Could not initialize server: Invalid NodeID");
+            StartServerAsNodeID(nodeid, false);
+        }
 
-            throw new NotImplementedException();
+        /**
+        <summary>
+        Start the server using the specified NodeID
 
+        The LocalTransport will listen on a UNIX domain socket for incoming clients,
+        using information files and inodes on the local filesystem. This function
+        leaves the NodeName blank, so clients must use NodeID to identify the node.
+        </summary>
+        <remarks>
+        Throws NodeIDAlreadyInUse if another node is using nodeid
+        </remarks>
+        <param name="nodeid">The NodeID</param>
+        <param name="public_">If True, other users can access the server. If False, only
+        the account owner can access the server.</param>
+        */
+        [PublicApi]
+        public void StartServerAsNodeID(NodeID nodeid, bool public_)
+        {
+            if (nodeid == null || nodeid.IsAnyNode) throw new InvalidOperationException("Could not initialize server: Invalid NodeID");
+            StartServer(null, nodeid, public_);
         }
 
 
