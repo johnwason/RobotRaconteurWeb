@@ -132,6 +132,7 @@ namespace RobotRaconteurTest
                         RobDefContinuationTests.RunTestLineContinuationLineNumbers();
                         RobDefEnumOverflowTests.RunTestEnumImplicitValueOverflow();
                         RobDefConstantStructTests.RunTestConstantStructChain();
+                        LocalSocketPermissionsTest.RunTestLocalSocketPermissions();
                         await MemoryGetLengthCancelTests.RunTestGetLengthCancel();
                         await SecurityPolicyNullPoliciesTests.RunTestNullPolicies();
                         DiscoveryNodeNameTests.TestAnnounceWithoutNameKeepsNodeName();
@@ -687,6 +688,12 @@ namespace RobotRaconteurTest
                 case "memlencancel":
                     {
                         await MemoryGetLengthCancelTests.RunTestGetLengthCancel();
+                        break;
+                    }
+                // cSpell: ignore localsocketperms
+                case "localsocketperms":
+                    {
+                        LocalSocketPermissionsTest.RunTestLocalSocketPermissions();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout

@@ -491,6 +491,19 @@ namespace RobotRaconteurSharp
                         socket.Bind(ep);
                         socket_fname = pipename;
                         socket.Listen(16);
+                        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                        {
+                            // As Core: a public socket is group accessible, a private socket is owner only
+                            var mode = Mono.Unix.Native.FilePermissions.S_IRWXU;
+                            if (public_)
+                            {
+                                mode |= Mono.Unix.Native.FilePermissions.S_IRWXG;
+                            }
+                            if (Mono.Unix.Native.Syscall.chmod(pipename, mode) < 0)
+                            {
+                                RRLogFuncs.LogWarning($"LocalTransport could not set permissions on socket file {pipename}", node, RobotRaconteur_LogComponent.Transport);
+                            }
+                        }
                         break;
                     }
                     catch (Exception)
