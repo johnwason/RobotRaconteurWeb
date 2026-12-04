@@ -354,6 +354,8 @@ namespace RobotRaconteurTest
 
                         await TcpDiscoveryListenRestartTest.TestDiscoveryListeningRestart();
 
+                        await DiscoveryRequestFollowupTest.TestDiscoveryRequestFollowup();
+
                         await TcpWebSocketTargetNodeTest.TestWebSocketConnectChecksNodeID();
 
                         await BrowserWebSocketTransportTest.TestBrowserWebSocketConnect();
@@ -701,6 +703,12 @@ namespace RobotRaconteurTest
                 case "nodeidnodashes":
                     {
                         NodeIDParseNoDashesTests.RunTestNodeIDParseNoDashes();
+                        break;
+                    }
+                // cSpell: ignore discoveryrequestfollowup
+                case "discoveryrequestfollowup":
+                    {
+                        await DiscoveryRequestFollowupTest.TestDiscoveryRequestFollowup();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout

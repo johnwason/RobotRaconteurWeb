@@ -2853,7 +2853,13 @@ namespace RobotRaconteurSharp
             lock (this)
             {
                 if (discovery_request_timer != null)
+                {
+                    // A burst is running: HandleRequestTimer sends a follow-up burst if this request came in its last
+                    // second, as in Core. (Core also stamps the request that starts a burst; its longer in-burst delays
+                    // make that stamp expire before the burst ends, so only requests during a burst count)
+                    last_request_send_time = DateTime.UtcNow;
                     return;
+                }
                 int delay = random.Next(250, 1000);
                 discovery_request_timer = new Timer(HandleRequestTimer, 3, delay, Timeout.Infinite);
             }
@@ -2908,7 +2914,7 @@ namespace RobotRaconteurSharp
                         if ((last_request_send_time + TimeSpan.FromMilliseconds(1000)) > DateTime.UtcNow)
                         {
                             var d = discovery_request_timer;
-                            discovery_request_timer = new Timer(HandleRequestTimer, c, 5, Timeout.Infinite);
+                            discovery_request_timer = new Timer(HandleRequestTimer, 3, 5000, Timeout.Infinite);
                             d?.Dispose();
                         }
                         else
