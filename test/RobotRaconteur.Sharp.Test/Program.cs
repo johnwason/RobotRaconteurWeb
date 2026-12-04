@@ -240,6 +240,8 @@ namespace RobotRaconteurTest
 
                         await RobotRaconteurSubTest.Wires.WireWaitValidTest.TestWaitValueValidAlreadyValid();
 
+                        await RobotRaconteurSubTest.Wires.WireUnicastValueNotSetTest.TestWireUnicastValueNotSet();
+
                         await PipeWaiterTest.TestPipeReceiveWaitReleasesWaiter();
 
                         await RobotRaconteurSubTest.Wires.WireRepeatConnectTest.TestWireRepeatConnect();
@@ -449,6 +451,12 @@ namespace RobotRaconteurTest
                 case "pipewaiter":
                     {
                         await PipeWaiterTest.TestPipeReceiveWaitReleasesWaiter();
+                        break;
+                    }
+                // cSpell: ignore wireunicastvaluenotset
+                case "wireunicastvaluenotset":
+                    {
+                        await RobotRaconteurSubTest.Wires.WireUnicastValueNotSetTest.TestWireUnicastValueNotSet();
                         break;
                     }
                 case "wirewaitvalid":

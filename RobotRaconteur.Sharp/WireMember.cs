@@ -1695,7 +1695,7 @@ namespace RobotRaconteurSharp
             lock (this)
             {
                 if (!in_value_valid || Wire<T>.WireConnection.IsValueExpired(lasttime_recv_local, InValueLifespan))
-                    throw new InvalidOperationException("Value not set");
+                    throw new ValueNotSetException("Value not set");
                 ts = in_value_ts;
                 ep = in_value_ep;
                 return in_value;
@@ -1745,7 +1745,7 @@ namespace RobotRaconteurSharp
             lock (this)
             {
                 if (!in_value_valid || Wire<T>.WireConnection.IsValueExpired(lasttime_recv_local, InValueLifespan))
-                    throw new InvalidOperationException("Value not set");
+                    throw new ValueNotSetException("Value not set");
                 return in_value;
             }
         }
