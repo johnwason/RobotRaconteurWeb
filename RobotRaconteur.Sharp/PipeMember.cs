@@ -758,6 +758,12 @@ namespace RobotRaconteurSharp
 
                     rindex = (ret.FindElement("index").CastData<int[]>())[0];
 
+                    // The service chooses the index; as Core, report one already connected as a protocol error
+                    if (pipeendpoints.ContainsKey(rindex))
+                    {
+                        throw new ProtocolException("Pipe index already in use");
+                    }
+
                     PipeEndpoint e;
                     if (early_endpoints.ContainsKey(rindex))
                     {

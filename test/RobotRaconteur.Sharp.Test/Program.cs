@@ -92,6 +92,7 @@ namespace RobotRaconteurTest
 
                         await RobotRaconteurSubTest.Pipes.SubscriptionPipeTests.TestPipeSubscription();
                         await RobotRaconteurSubTest.Pipes.PipeClientTests.TestPipeReconnectAfterClose();
+                        await RobotRaconteurSubTest.Pipes.PipeConnectIndexInUseTest.TestPipeConnectIndexInUse();
                         await RobotRaconteurSubTest.Wires.SubscriptionWireTests.TestWireSubscription();
                         await RobotRaconteurSubTest.Wires.WireMemberTests.TestWaitOutValueValid();
 
@@ -723,6 +724,12 @@ namespace RobotRaconteurTest
                 case "selectremotenodeurl":
                     {
                         SelectRemoteNodeURLTest.RunTestSelectRemoteNodeURLOrder();
+                        break;
+                    }
+                // cSpell: ignore pipeconnectindexinuse
+                case "pipeconnectindexinuse":
+                    {
+                        await RobotRaconteurSubTest.Pipes.PipeConnectIndexInUseTest.TestPipeConnectIndexInUse();
                         break;
                     }
                 // cSpell: ignore wsconnecttimeout
