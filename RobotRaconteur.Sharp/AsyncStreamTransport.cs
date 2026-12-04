@@ -1971,34 +1971,10 @@ namespace RobotRaconteurSharp
             for (int i = 0; i < chain.ChainElements.Count; i++)
             {
                 var element = chain.ChainElements[i];
-                bool found_ext = false;
-                bool found_crit_ext = false;
-                foreach (var s in element.ChainElementStatus)
-                {
 
-                    if (s.Status == X509ChainStatusFlags.InvalidExtension)
-                    {
-                        found_ext = true;
-                        continue;
-                    }
-
-                    int v1 = (int)s.Status;
-                    int v2 = (int)X509ChainStatusFlags.NoError;
-
-                    if ((int)s.Status == CERT_TRUST_HAS_NOT_SUPPORTED_CRITICAL_EXT)
-                    {
-                        found_crit_ext = true;
-                        continue;
-                    }
-
-                }
-
-                if (!found_ext || !found_crit_ext)
-                {
-                    //TODO: re-enable this oid check
-                    //return false;
-                }
-
+                // Each certificate must carry the Robot Raconteur OID for its role as a critical extension. Checked
+                // on the extensions, not on the element status: only some platforms report the unsupported critical
+                // extension in the chain status
 
                 bool found_rr_oid = false;
 
