@@ -1159,7 +1159,7 @@ namespace RobotRaconteurSharp
                 w2.WriteLine("    if (objecttype==\"" + e.Value.Name + "\")");
                 w2.WriteLine("    return " + FixName(e.Value.Name) + "_stubentry;");
             }
-            w2.WriteLine("    throw new DataTypeException(\"Cannot find appropriate pod stub\");");
+            w2.WriteLine("    throw new DataTypeException(\"Cannot find appropriate named array stub\");");
             w2.WriteLine("    }");
 
             w2.WriteLine("    public override ServiceStub CreateStub(string objecttype, string path, ClientContext context) {");
@@ -2431,14 +2431,14 @@ namespace RobotRaconteurSharp
                 if (m.Direction == MemberDefinition_Direction.readonly_)
                 {
                     w2.WriteLine("    set {");
-                    w2.WriteLine("    if (rrvar_" + FixName(m.Name) + "!=null) throw new InvalidOperationException(\"Pipe already set\");");
+                    w2.WriteLine("    if (rrvar_" + FixName(m.Name) + "!=null) throw new InvalidOperationException(\"Wire already set\");");
                     w2.WriteLine("    rrvar_" + FixName(m.Name) + "= new WireBroadcaster<" + t.cs_type + t.cs_arr_type + ">(value);");
                     w2.WriteLine("    }");
                 }
                 else if (m.Direction == MemberDefinition_Direction.writeonly)
                 {
                     w2.WriteLine("    set {");
-                    w2.WriteLine("    if (rrvar_" + FixName(m.Name) + "!=null) throw new InvalidOperationException(\"Pipe already set\");");
+                    w2.WriteLine("    if (rrvar_" + FixName(m.Name) + "!=null) throw new InvalidOperationException(\"Wire already set\");");
                     w2.WriteLine("    rrvar_" + FixName(m.Name) + "= new WireUnicastReceiver<" + t.cs_type + t.cs_arr_type + ">(value);");
                     w2.WriteLine("    }");
                 }
