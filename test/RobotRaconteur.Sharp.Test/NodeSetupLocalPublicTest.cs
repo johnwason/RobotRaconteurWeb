@@ -20,6 +20,12 @@ namespace RobotRaconteurSharp.Test
             {
                 return;
             }
+            // On Windows the public directory is used only when the system run directory is owned by SYSTEM or
+            // LocalService, which a test temp directory is not
+            if (OperatingSystem.IsWindows())
+            {
+                return;
+            }
 
             // Keep the root short: the public socket path must fit in sun_path (108 bytes)
             string root = Path.Combine(Path.GetTempPath(), "rrnp" + Guid.NewGuid().ToString("N").Substring(0, 8));

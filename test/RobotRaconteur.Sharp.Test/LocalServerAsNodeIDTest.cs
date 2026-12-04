@@ -84,7 +84,14 @@ namespace RobotRaconteurSharp.Test
                 }
                 RRAssert.IsTrue(threw);
 
-                // Public server: the administrator creates the public directory for each allowed user
+                // Public server: the administrator creates the public directory for each allowed user. On Windows the
+                // public directory is used only when the system run directory is owned by SYSTEM or LocalService,
+                // which a test temp directory is not
+                if (OperatingSystem.IsWindows())
+                {
+                    Console.WriteLine("LocalServerAsNodeIDTest.RunTestLocalServerAsNodeID passed (public server part skipped on Windows)");
+                    return;
+                }
                 string search = Path.Combine(root, "sys_run", "transport", "local");
                 Directory.CreateDirectory(Path.Combine(search, Environment.UserName));
                 // Pre-create the shared layout too, so the test does not depend on which of the two directories the
