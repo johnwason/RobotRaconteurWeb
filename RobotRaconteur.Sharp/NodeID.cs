@@ -104,8 +104,9 @@ namespace RobotRaconteurSharp
             }
 
             bytes = null;
-            // Anchored: Core matches the whole string (regex_match); Match accepted a UUID inside other text
-            Regex r = new Regex(@"^\{?([a-fA-F0-9]{8})-([a-fA-F0-9]{4})-([a-fA-F0-9]{4})-([a-fA-F0-9]{4})-([a-fA-F0-9]{12})\}?$");
+            // Anchored: Core matches the whole string (regex_match). Dashes are optional, as in Core: accepts the
+            // ToString("N") form
+            Regex r = new Regex(@"^\{?([a-fA-F0-9]{8})-?([a-fA-F0-9]{4})-?([a-fA-F0-9]{4})-?([a-fA-F0-9]{4})-?([a-fA-F0-9]{12})\}?$");
             var res = r.Match(stringid);
             if (!res.Success) return false;
             string res1 = "";
